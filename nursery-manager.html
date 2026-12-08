@@ -95,6 +95,36 @@ select{width:100%;font:inherit;font-size:15px;padding:12px;border-radius:13px;bo
 .msg-actions .btn{flex:1 1 0;text-align:center;text-decoration:none;display:inline-block;padding:12px}
 .hint{font-size:12px;color:var(--muted);margin:10px 2px 0}
 
+.headrow{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:2px 2px 8px}
+.headrow .sect-title{margin:0}
+.examples{background:var(--amber-soft);border:1px solid #f2dfa8;border-radius:14px;padding:10px 12px;
+  font-size:12.5px;color:#7c5a10;line-height:1.6;margin-bottom:12px}
+.examples b{display:block;font-size:13px;margin-bottom:2px;color:#6b4e0d}
+.examples .btn{margin-top:9px}
+.kid-actions{display:flex;gap:6px;flex:0 0 auto}
+.icon-btn{border:0;font:inherit;font-size:12px;padding:7px 10px;border-radius:10px;
+  background:var(--soft);color:var(--primary-dark);cursor:pointer;font-weight:600}
+.icon-btn.del{background:#fee2e2;color:#b91c1c}
+.empty{background:#fff;border:1px dashed var(--line);border-radius:14px;padding:18px 14px;
+  text-align:center;color:var(--muted);font-size:13.5px;line-height:1.7}
+.empty b{color:var(--ink)}
+.empty .btn{margin-top:10px}
+
+#sheet{position:fixed;inset:0;z-index:60;display:none}
+#sheet.on{display:block}
+#sheet .back{position:absolute;inset:0;background:rgba(12,26,24,.45)}
+#sheet .panel{position:absolute;inset-inline:0;bottom:0;background:#fff;border-radius:18px 18px 0 0;
+  padding:16px 16px calc(16px + env(safe-area-inset-bottom));box-shadow:0 -8px 30px rgba(0,0,0,.18);
+  max-height:92vh;overflow:auto;max-width:640px;margin:0 auto}
+#sheet h3{margin:0 0 12px;font-size:16px}
+#sheet .fl{margin-bottom:10px}
+#sheet input{width:100%;font:inherit;font-size:15px;padding:12px;border-radius:13px;
+  border:1px solid var(--line);background:#fff;color:var(--ink)}
+#sheet input:focus{outline:2px solid var(--primary);outline-offset:1px}
+#sheet .err{color:#b91c1c;font-size:12.5px;margin:2px 2px 8px;min-height:16px}
+#sheet .sheet-actions{display:flex;gap:8px;margin-top:6px}
+#sheet .sheet-actions .btn{flex:1 1 0;padding:12px;text-align:center}
+
 nav{
   position:fixed;inset-inline:0;bottom:0;z-index:30;
   background:rgba(255,255,255,.96);backdrop-filter:blur(8px);
@@ -146,8 +176,25 @@ footer b{color:#475569}
       <div class="stat"><span class="n" id="sOut">0</span><span class="l">انصرفوا</span></div>
       <div class="stat warn"><span class="n" id="sAbs">0</span><span class="l">لسه مجاش</span></div>
     </div>
-    <div class="sect-title">أطفال النهاردة <span id="attCount"></span></div>
+    <div class="headrow">
+      <div class="sect-title">أطفال النهاردة <span id="attCount"></span></div>
+      <button class="btn sm ghost" id="addFromAtt">+ إضافة طفل</button>
+    </div>
     <div class="list" id="attList"></div>
+  </section>
+
+  <!-- الأطفال -->
+  <section id="tab-kids" hidden>
+    <div class="headrow">
+      <div class="sect-title">أطفال الحضانة <span id="kidsCount"></span></div>
+      <button class="btn" id="addChildBtn">+ إضافة طفل</button>
+    </div>
+    <div class="examples" id="examplesBox" hidden>
+      <b>الأطفال اللي تحت أمثلة للعرض</b>
+      تقدر تعدّل أو تحذف أي طفل، أو تمسح الأمثلة وتضيف أطفالك بالاسم والمبلغ الشهري.
+      <div><button class="btn sm" id="clearExamplesBtn">امسح الأمثلة وابدأ بأطفالي</button></div>
+    </div>
+    <div class="list" id="kidsList"></div>
   </section>
 
   <!-- الفواتير -->
@@ -158,6 +205,7 @@ footer b{color:#475569}
     </div>
     <div class="monthbar"><span>فاتورة شهر <b id="monthLabel">—</b></span><span class="pill due" id="unpaidCount">0 متأخر</span></div>
     <div class="sect-title" id="feeTotalLine">—</div>
+    <p class="hint" style="margin:0 2px 10px">المبالغ دي جاية من تاب الأطفال — تقدر تعدّل مبلغ أي طفل من هناك.</p>
     <div class="list" id="feeList"></div>
   </section>
 
@@ -176,12 +224,13 @@ footer b{color:#475569}
       <button class="btn" id="copyBtn">نسخ الرسالة</button>
       <a class="btn ghost" id="waBtn" target="_blank" rel="noopener">إرسال على واتساب</a>
     </div>
-    <p class="hint">الرسالة بتتكتب باسم الطفل أوتوماتيك، ولو عليه متأخرات بتتحط في رسالة السداد.</p>
+    <p class="hint">الرسالة بتتكتب باسم الطفل أوتوماتيك، ولو عليه متأخرات بتتحط في رسالة السداد. ولو مسجل رقم ولي الأمر، زر واتساب بيفتح على الرقم ده.</p>
   </section>
 </main>
 
 <footer>
   <b>نسخة تجريبية:</b> الحضانة والأسماء والأسعار كلها خيالية، والبيانات بتتحفظ على المتصفح ده بس (مفيش سيرفر).<br>
+  الأطفال اللي بتضيفهم والأسعار اللي بتكتبها هي اللي بتتحسب في الفواتير.<br>
   <button class="reset" id="resetBtn">رجّع البيانات التجريبية</button>
 </footer>
 
@@ -189,6 +238,10 @@ footer b{color:#475569}
   <button class="on" data-tab="att" aria-label="الحضور">
     <svg viewBox="0 0 24 24"><path d="M4 5.5h16v14H4z"/><path d="M8 3.5v4M16 3.5v4M4 10h16"/><path d="M9 14.5l2 2 4-4"/></svg>
     الحضور
+  </button>
+  <button data-tab="kids" aria-label="الأطفال">
+    <svg viewBox="0 0 24 24"><path d="M12 12.5a3.5 3.5 0 100-7 3.5 3.5 0 000 7z"/><path d="M5 20c0-3.3 3.1-5.5 7-5.5s7 2.2 7 5.5"/><path d="M19 5.5h4M21 3.5v4"/></svg>
+    الأطفال
   </button>
   <button data-tab="fee" aria-label="الفواتير">
     <svg viewBox="0 0 24 24"><path d="M6 3.5h12v17l-3-2-3 2-3-2-3 2z"/><path d="M9.5 8.5h5M9.5 12.5h5"/></svg>
@@ -200,13 +253,37 @@ footer b{color:#475569}
   </button>
 </nav>
 
+<div id="sheet" aria-hidden="true">
+  <div class="back" id="sheetBack"></div>
+  <div class="panel" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+    <h3 id="sheetTitle">إضافة طفل</h3>
+    <div class="fl">
+      <label class="field" for="fName">اسم الطفل</label>
+      <input id="fName" type="text" autocomplete="off" placeholder="مثال: يوسف محمد">
+    </div>
+    <div class="fl">
+      <label class="field" for="fPhone">رقم ولي الأمر (اختياري)</label>
+      <input id="fPhone" type="tel" inputmode="tel" autocomplete="off" placeholder="01xxxxxxxxx">
+    </div>
+    <div class="fl">
+      <label class="field" for="fFee">المبلغ الشهري (جنيه)</label>
+      <input id="fFee" type="number" inputmode="numeric" min="0" step="50" placeholder="1600">
+    </div>
+    <div class="err" id="fErr"></div>
+    <div class="sheet-actions">
+      <button class="btn muted" id="sheetCancel">إلغاء</button>
+      <button class="btn" id="sheetSave">حفظ</button>
+    </div>
+  </div>
+</div>
+
 <div id="toast" role="status" aria-live="polite"></div>
 
 <script>
 (function(){
   "use strict";
 
-  var KEY = "nursery-demo-v1";
+  var KEY = "nursery-demo-v2";
   var MONTHS = ["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
   var DAYS = ["الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"];
 
@@ -225,12 +302,18 @@ footer b{color:#475569}
     {id:"c12",name:"زين شريف",fee:1650,g:"m"}
   ];
 
+  /* الأرقام للعرض بس، والأطفال دول أمثلة نقدر نمسحها بضغطة */
+  var DEMO_PHONES = {c01:"01001234567", c02:"01112345678", c03:"01223456789"};
+  SEED.forEach(function(ch){ ch.example = true; ch.phone = DEMO_PHONES[ch.id] || ""; });
+
   function two(n){ return (n<10?"0":"") + n; }
   function dayKey(d){ return d.getFullYear()+"-"+two(d.getMonth()+1)+"-"+two(d.getDate()); }
   function monthKey(d){ return d.getFullYear()+"-"+two(d.getMonth()+1); }
   function nowHM(){ var d=new Date(); return two(d.getHours())+":"+two(d.getMinutes()); }
   function egp(n){ return Number(n).toLocaleString("en-US") + " جنيه"; }
-  function initials(name){ return name.trim().charAt(0); }
+  function initials(name){ return String(name||"؟").trim().charAt(0); }
+  function esc(s){ return String(s).replace(/[&<>"']/g, function(c){
+    return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
 
   function seedState(){
     var today = new Date();
@@ -255,7 +338,13 @@ footer b{color:#475569}
       var raw = localStorage.getItem(KEY);
       if(raw){
         var s = JSON.parse(raw);
-        if(s && s.children && s.children.length && s.att && s.pay) return s;
+        if(s && Object.prototype.toString.call(s.children)==="[object Array]" && s.att && s.pay){
+          s.children.forEach(function(ch){
+            if(typeof ch.phone !== "string") ch.phone = "";
+            if(typeof ch.fee !== "number") ch.fee = Number(ch.fee) || 0;
+          });
+          return s;
+        }
       }
     }catch(e){}
     var fresh = seedState();
@@ -296,10 +385,14 @@ footer b{color:#475569}
       var sub = st==="abs" ? "لم يسجل حضور النهاردة"
               : (st==="in" ? "دخل "+rec.in+" · لسه موجود" : "دخل "+rec.in+" · خرج "+rec.out);
       html += '<div class="row">'
-        + '<div class="avatar">'+initials(ch.name)+'</div>'
-        + '<div class="rmain"><div class="rname">'+ch.name+'</div><div class="rsub">'+sub+'</div></div>'
+        + '<div class="avatar">'+esc(initials(ch.name))+'</div>'
+        + '<div class="rmain"><div class="rname">'+esc(ch.name)+'</div><div class="rsub">'+sub+'</div></div>'
         + pill + btn + '</div>';
     });
+    if(!state.children.length){
+      html = '<div class="empty">مفيش أطفال مسجلين لسه.<br>اضغط <b>إضافة طفل</b> واكتب الاسم والمبلغ الشهري، وبعدها الحضور والفواتير هتشتغل عليه.'
+        + '<div><button class="btn" data-act="add">+ إضافة طفل</button></div></div>';
+    }
     list.innerHTML = html;
     document.getElementById("sIn").textContent = nIn;
     document.getElementById("sOut").textContent = nOut;
@@ -319,11 +412,15 @@ footer b{color:#475569}
       var btn = isPaid
         ? '<button class="btn muted sm" data-act="unpay" data-id="'+ch.id+'">تراجع</button>'
         : '<button class="btn" data-act="pay" data-id="'+ch.id+'">تسجيل دفع</button>';
-      html += '<div class="row"><div class="avatar">'+initials(ch.name)+'</div>'
-        + '<div class="rmain"><div class="rname">'+ch.name+'</div>'
+      html += '<div class="row"><div class="avatar">'+esc(initials(ch.name))+'</div>'
+        + '<div class="rmain"><div class="rname">'+esc(ch.name)+'</div>'
         + '<div class="rsub fee-amt">'+egp(ch.fee)+'</div></div>'
         + pill + btn + '</div>';
     });
+    if(!state.children.length){
+      html = '<div class="empty">مفيش أطفال، فمفيش فواتير لسه.<br>أضف الأطفال والمبلغ الشهري من تاب <b>الأطفال</b>، والإجمالي هيتحسب لوحده.'
+        + '<div><button class="btn" data-act="add">+ إضافة طفل</button></div></div>';
+    }
     list.innerHTML = html;
     document.getElementById("fDue").textContent = due.toLocaleString("en-US");
     document.getElementById("fPaid").textContent = paid.toLocaleString("en-US");
@@ -332,6 +429,106 @@ footer b{color:#475569}
     document.getElementById("unpaidCount").textContent = unpaid + " متأخر";
     document.getElementById("unpaidCount").className = "pill " + (unpaid ? "due" : "paid");
   }
+
+  /* ---------- الأطفال ---------- */
+  function renderKids(){
+    var list = document.getElementById("kidsList"), html = "";
+    state.children.forEach(function(ch){
+      var sub = (ch.phone ? esc(ch.phone) + " · " : "") + egp(ch.fee) + " في الشهر";
+      html += '<div class="row"><div class="avatar">'+esc(initials(ch.name))+'</div>'
+        + '<div class="rmain"><div class="rname">'+esc(ch.name)+'</div>'
+        + '<div class="rsub">'+sub+'</div></div>'
+        + '<div class="kid-actions">'
+        + '<button class="icon-btn" data-act="edit" data-id="'+ch.id+'">تعديل</button>'
+        + '<button class="icon-btn del" data-act="del" data-id="'+ch.id+'">حذف</button>'
+        + '</div></div>';
+    });
+    if(!state.children.length){
+      html = '<div class="empty">مفيش أطفال مسجلين.<br>ابدأ بأول طفل: الاسم، رقم ولي الأمر (اختياري)، والمبلغ الشهري.'
+        + '<div><button class="btn" data-act="add">+ إضافة طفل</button></div></div>';
+    }
+    list.innerHTML = html;
+    document.getElementById("kidsCount").textContent = state.children.length ? "(" + state.children.length + ")" : "";
+    var hasExamples = state.children.some(function(ch){ return ch.example; });
+    document.getElementById("examplesBox").hidden = !hasExamples;
+  }
+
+  /* ---------- شيت إضافة / تعديل طفل ---------- */
+  var sheet = document.getElementById("sheet");
+  var editId = null;
+
+  function openSheet(id){
+    editId = id || null;
+    var ch = editId ? childById(editId) : null;
+    document.getElementById("sheetTitle").textContent = ch ? "تعديل بيانات الطفل" : "إضافة طفل";
+    document.getElementById("fName").value = ch ? ch.name : "";
+    document.getElementById("fPhone").value = ch ? (ch.phone || "") : "";
+    document.getElementById("fFee").value = ch ? ch.fee : "";
+    document.getElementById("fErr").textContent = "";
+    sheet.classList.add("on");
+    sheet.setAttribute("aria-hidden","false");
+    setTimeout(function(){ document.getElementById("fName").focus(); }, 80);
+  }
+  function closeSheet(){
+    sheet.classList.remove("on");
+    sheet.setAttribute("aria-hidden","true");
+    editId = null;
+  }
+  function saveSheet(){
+    var name = document.getElementById("fName").value.trim();
+    var phone = document.getElementById("fPhone").value.trim();
+    var feeRaw = document.getElementById("fFee").value.trim();
+    var err = document.getElementById("fErr");
+    if(name.length < 2){ err.textContent = "اكتب اسم الطفل (حرفين على الأقل)."; return; }
+    var fee = Number(String(feeRaw).replace(/[^\d.]/g,""));
+    if(!feeRaw || !isFinite(fee) || fee <= 0){ err.textContent = "اكتب المبلغ الشهري بالجنيه (رقم أكبر من صفر)."; return; }
+    fee = Math.round(fee);
+    if(editId){
+      var ch = childById(editId);
+      if(ch){ ch.name = name; ch.phone = phone; ch.fee = fee; ch.example = false; }
+      toast("تم تعديل بيانات " + name);
+    } else {
+      var id = "c" + Date.now().toString(36) + Math.floor(Math.random()*1000);
+      state.children.push({id:id, name:name, phone:phone, fee:fee, example:false});
+      toast("تمت إضافة " + name);
+    }
+    save();
+    closeSheet();
+    fillChildSelect();
+    renderAll();
+  }
+  function deleteChild(id){
+    var ch = childById(id);
+    if(!ch) return;
+    if(!window.confirm("هتحذف " + ch.name + " من القايمة ومن الحضور والفواتير. نكمل؟")) return;
+    state.children = state.children.filter(function(c){ return c.id !== id; });
+    Object.keys(state.att).forEach(function(k){ delete state.att[k][id]; });
+    Object.keys(state.pay).forEach(function(k){ delete state.pay[k][id]; });
+    save();
+    fillChildSelect();
+    renderAll();
+    toast("تم حذف " + ch.name);
+  }
+  function clearExamples(){
+    var n = state.children.filter(function(c){ return c.example; }).length;
+    if(!n) return;
+    if(!window.confirm("هيتمسح " + n + " طفل من أمثلة العرض، والقايمة تفضل فاضية لحد ما تضيف أطفالك. نكمل؟")) return;
+    var keep = state.children.filter(function(c){ return !c.example; });
+    var keepIds = {};
+    keep.forEach(function(c){ keepIds[c.id] = true; });
+    Object.keys(state.att).forEach(function(k){
+      Object.keys(state.att[k]).forEach(function(id){ if(!keepIds[id]) delete state.att[k][id]; });
+    });
+    Object.keys(state.pay).forEach(function(k){
+      Object.keys(state.pay[k]).forEach(function(id){ if(!keepIds[id]) delete state.pay[k][id]; });
+    });
+    state.children = keep;
+    save();
+    fillChildSelect();
+    renderAll();
+    toast("اتمسحت الأمثلة، ابدأ تضيف أطفالك");
+  }
+  function renderAll(){ renderAtt(); renderFees(); renderKids(); renderMsg(); }
 
   /* ---------- الرسائل ---------- */
   var tpl = "absent";
@@ -348,7 +545,7 @@ footer b{color:#475569}
   function buildMessage(){
     var sel = document.getElementById("msgChild");
     var ch = childById(sel.value) || state.children[0];
-    if(!ch) return "";
+    if(!ch) return "مفيش أطفال لسه. أضف طفل من تاب الأطفال، والرسالة هتتكتب باسمه أوتوماتيك.";
     var n = ch.name, m = MONTHS[today.getMonth()];
     var he = ch.g === "m";
     if(tpl==="absent"){
@@ -368,15 +565,29 @@ footer b{color:#475569}
   }
 
   function renderMsg(){
-    document.getElementById("msgText").textContent = buildMessage();
+    var txt = buildMessage();
+    document.getElementById("msgText").textContent = txt;
     var wa = document.getElementById("waBtn");
-    wa.href = "https://wa.me/?text=" + encodeURIComponent(buildMessage());
+    var ch = childById(document.getElementById("msgChild").value);
+    var num = ch ? digitsPhone(ch.phone) : "";
+    wa.href = "https://wa.me/" + num + "?text=" + encodeURIComponent(txt);
+  }
+  function digitsPhone(p){
+    var d = String(p || "").replace(/[^\d]/g,"");
+    if(!d) return "";
+    if(d.indexOf("00") === 0) d = d.slice(2);
+    if(d.charAt(0) === "0") d = "20" + d.slice(1);
+    return d;
   }
 
   function fillChildSelect(){
     var sel = document.getElementById("msgChild"), html = "";
+    if(!state.children.length){
+      sel.innerHTML = '<option value="">— مفيش أطفال —</option>';
+      return;
+    }
     state.children.forEach(function(ch){
-      html += '<option value="'+ch.id+'">'+ch.name+'</option>';
+      html += '<option value="'+ch.id+'">'+esc(ch.name)+'</option>';
     });
     sel.innerHTML = html;
   }
@@ -391,7 +602,7 @@ footer b{color:#475569}
   }
 
   /* ---------- tabs ---------- */
-  var TABS = {att:"tab-att", fee:"tab-fee", msg:"tab-msg"};
+  var TABS = {att:"tab-att", kids:"tab-kids", fee:"tab-fee", msg:"tab-msg"};
   function showTab(name){
     Object.keys(TABS).forEach(function(k){
       document.getElementById(TABS[k]).hidden = (k !== name);
@@ -400,6 +611,7 @@ footer b{color:#475569}
       b.classList.toggle("on", b.getAttribute("data-tab") === name);
     });
     if(name==="msg") renderMsg();
+    if(name==="kids") renderKids();
     window.scrollTo(0,0);
   }
   document.querySelectorAll("nav button").forEach(function(b){
@@ -411,6 +623,9 @@ footer b{color:#475569}
     var b = ev.target.closest("button[data-act]");
     if(!b) return;
     var id = b.getAttribute("data-id"), act = b.getAttribute("data-act"), att = todayAtt();
+    if(act==="add"){ openSheet(null); return; }
+    if(act==="edit"){ openSheet(id); return; }
+    if(act==="del"){ deleteChild(id); return; }
     if(act==="in"){
       att[id] = {in: nowHM(), out:null};
       toast("تم تسجيل حضور " + (childById(id)||{}).name);
@@ -432,6 +647,19 @@ footer b{color:#475569}
     renderAtt();
     renderFees();
     renderMsg();
+  });
+
+  document.getElementById("addChildBtn").addEventListener("click", function(){ openSheet(null); });
+  document.getElementById("addFromAtt").addEventListener("click", function(){ openSheet(null); });
+  document.getElementById("clearExamplesBtn").addEventListener("click", clearExamples);
+  document.getElementById("sheetCancel").addEventListener("click", closeSheet);
+  document.getElementById("sheetBack").addEventListener("click", closeSheet);
+  document.getElementById("sheetSave").addEventListener("click", saveSheet);
+  document.getElementById("fName").addEventListener("keydown", function(e){
+    if(e.key === "Enter") document.getElementById("fFee").focus();
+  });
+  document.getElementById("fFee").addEventListener("keydown", function(e){
+    if(e.key === "Enter") saveSheet();
   });
 
   document.getElementById("tplChips").addEventListener("click", function(ev){
@@ -466,7 +694,7 @@ footer b{color:#475569}
     state = seedState();
     save();
     fillChildSelect();
-    renderAtt(); renderFees(); renderMsg();
+    renderAll();
     toast("رجعت البيانات التجريبية");
   });
 
@@ -482,9 +710,7 @@ footer b{color:#475569}
 
   /* ---------- init ---------- */
   fillChildSelect();
-  renderAtt();
-  renderFees();
-  renderMsg();
+  renderAll();
   showTab("att");
 })();
 </script>
