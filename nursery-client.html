@@ -16,7 +16,7 @@
   var ACCESS_CODE = "NOOR-4821";
 </script>
 <meta name="theme-color" content="#0f766e">
-<title>حضانة نجوم — أداة إدارة (نموذج تجريبي)</title>
+<title>حضانة نجوم — أداة إدارة الحضانة</title>
 <style>
 :root{
   --bg:#f4f6f5;--card:#fff;--ink:#14211f;--muted:#6b7b78;
@@ -208,7 +208,6 @@ footer b{color:#475569}
       <b>حضانة نجوم</b>
       <span>لوحة إدارة الحضانة</span>
     </div>
-    <span class="demo-chip">نموذج تجريبي</span>
   </div>
   <div class="datebar">
     <span id="todayLabel">—</span>
@@ -277,9 +276,8 @@ footer b{color:#475569}
 </main>
 
 <footer>
-  <b>نسخة تجريبية:</b> الحضانة والأسماء والأسعار كلها خيالية، والبيانات بتتحفظ على المتصفح ده بس (مفيش سيرفر).<br>
-  الأطفال اللي بتضيفهم والأسعار اللي بتكتبها هي اللي بتتحسب في الفواتير.<br>
-  <button class="reset" id="resetBtn">رجّع البيانات التجريبية</button>
+  البيانات بتتحفظ على الجهاز ده بس (مفيش سيرفر)، فلو مسحت بيانات المتصفح هتتمسح.<br>
+  الأطفال اللي بتضيفهم والأسعار اللي بتكتبها هي اللي بتتحسب في الفواتير.
 </footer>
 
 <nav>
@@ -773,15 +771,6 @@ footer b{color:#475569}
     try{ document.execCommand("copy"); done(); }catch(e){ toast("انسخ الرسالة يدويًا"); }
     document.body.removeChild(ta);
   }
-
-  document.getElementById("resetBtn").addEventListener("click", function(){
-    if(!window.confirm("هيرجع كل حاجة زي الأول (حضور ومدفوعات). نكمل؟")) return;
-    state = seedState();
-    save();
-    fillChildSelect();
-    renderAll();
-    toast("رجعت البيانات التجريبية");
-  });
 
   /* ---------- header ---------- */
   document.getElementById("todayLabel").textContent =
