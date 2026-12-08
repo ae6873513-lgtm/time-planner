@@ -43,6 +43,7 @@ main{padding:14px 14px 8px;max-width:640px;margin:0 auto}
 section[hidden]{display:none}
 
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
+.stats.two{grid-template-columns:repeat(2,1fr)}
 .stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 8px;text-align:center}
 .stat .n{display:block;font-size:20px;font-weight:700;color:var(--primary)}
 .stat .l{display:block;font-size:11.5px;color:var(--muted);margin-top:2px}
@@ -151,12 +152,12 @@ footer b{color:#475569}
 
   <!-- الفواتير -->
   <section id="tab-fee" hidden>
-    <div class="stats">
-      <div class="stat warn"><span class="n" id="fDue">0</span><span class="l">متأخرات الشهر</span></div>
-      <div class="stat ok"><span class="n" id="fPaid">0</span><span class="l">اتحصّل</span></div>
-      <div class="stat"><span class="n" id="fTotal">0</span><span class="l">إجمالي الشهر</span></div>
+    <div class="stats two">
+      <div class="stat warn"><span class="n" id="fDue">0</span><span class="l">متأخرات الشهر (جنيه)</span></div>
+      <div class="stat ok"><span class="n" id="fPaid">0</span><span class="l">اتحصّل (جنيه)</span></div>
     </div>
     <div class="monthbar"><span>فاتورة شهر <b id="monthLabel">—</b></span><span class="pill due" id="unpaidCount">0 متأخر</span></div>
+    <div class="sect-title" id="feeTotalLine">—</div>
     <div class="list" id="feeList"></div>
   </section>
 
@@ -166,8 +167,8 @@ footer b{color:#475569}
     <select id="msgChild"></select>
     <div class="chips" id="tplChips">
       <button class="chip on" data-tpl="absent">غياب</button>
-      <button class="chip" data-tpl="late">تأخير في السداد</button>
-      <button class="chip" data-tpl="bring">تذكير بإحضار حاجات</button>
+      <button class="chip" data-tpl="late">تأخير السداد</button>
+      <button class="chip" data-tpl="bring">إحضار حاجات</button>
       <button class="chip" data-tpl="thanks">شكر</button>
     </div>
     <div class="msgbox" id="msgText"></div>
@@ -324,9 +325,9 @@ footer b{color:#475569}
         + pill + btn + '</div>';
     });
     list.innerHTML = html;
-    document.getElementById("fDue").textContent = egp(due);
-    document.getElementById("fPaid").textContent = egp(paid);
-    document.getElementById("fTotal").textContent = egp(total);
+    document.getElementById("fDue").textContent = due.toLocaleString("en-US");
+    document.getElementById("fPaid").textContent = paid.toLocaleString("en-US");
+    document.getElementById("feeTotalLine").textContent = "إجمالي الشهر " + egp(total) + " · " + state.children.length + " طفل";
     document.getElementById("monthLabel").textContent = MONTHS[today.getMonth()] + " " + today.getFullYear();
     document.getElementById("unpaidCount").textContent = unpaid + " متأخر";
     document.getElementById("unpaidCount").className = "pill " + (unpaid ? "due" : "paid");
