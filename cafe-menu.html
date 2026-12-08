@@ -90,9 +90,9 @@ a{color:inherit;text-decoration:none}
 main{padding:0 16px;max-width:620px;margin:0 auto}
 .cat{padding-top:26px;scroll-margin-top:118px}
 .cat h2{
-  font-size:17px;margin:0 0 12px;display:flex;align-items:center;gap:8px;
+  font-size:17px;margin:0 0 12px;line-height:1.6;
 }
-.cat h2 span{font-size:19px}
+.cat h2 .ic{font-size:19px;margin:0 4px}
 .list{display:flex;flex-direction:column;gap:10px}
 .item{
   display:flex;align-items:flex-start;gap:12px;
@@ -185,7 +185,7 @@ footer{
 <main>
 
   <section class="cat" id="coffee">
-    <h2><span>☕</span> القهوة الساخنة</h2>
+    <h2><span class="ic">☕</span>القهوة الساخنة</h2>
     <div class="list">
       <article class="item">
         <div class="txt"><h3>إسبريسو سنجل</h3><p>شوت واحد من توليفة البيت</p></div>
@@ -227,7 +227,7 @@ footer{
   </section>
 
   <section class="cat" id="cold">
-    <h2><span>🧊</span> المشروبات الباردة</h2>
+    <h2><span class="ic">🧊</span>المشروبات الباردة</h2>
     <div class="list">
       <article class="item">
         <div class="txt"><h3>آيس لاتيه</h3><p>إسبريسو، لبن وتلج</p></div>
@@ -261,7 +261,7 @@ footer{
   </section>
 
   <section class="cat" id="breakfast">
-    <h2><span>🍳</span> الفطار</h2>
+    <h2><span class="ic">🍳</span>الفطار</h2>
     <div class="list">
       <article class="item">
         <div class="txt"><h3>فول مدمس</h3><p>بالزيت الحار والليمون، ومعاه عيش بلدي</p></div>
@@ -291,7 +291,7 @@ footer{
   </section>
 
   <section class="cat" id="sandwiches">
-    <h2><span>🥪</span> السندوتشات</h2>
+    <h2><span class="ic">🥪</span>السندوتشات</h2>
     <div class="list">
       <article class="item">
         <div class="txt"><h3>كلوب ساندوتش</h3><p>فراخ، جبنة وخضار، ومعاه بطاطس</p></div>
@@ -317,7 +317,7 @@ footer{
   </section>
 
   <section class="cat" id="desserts">
-    <h2><span>🍰</span> الحلويات</h2>
+    <h2><span class="ic">🍰</span>الحلويات</h2>
     <div class="list">
       <article class="item">
         <div class="txt"><h3>تشيز كيك لوتس <em class="badge b-top">الأكثر طلبًا</em></h3><p>قطعة، مع صوص لوتس</p></div>
@@ -343,7 +343,7 @@ footer{
   </section>
 
   <section class="cat" id="juices">
-    <h2><span>🥤</span> العصائر</h2>
+    <h2><span class="ic">🥤</span>العصائر</h2>
     <div class="list">
       <article class="item">
         <div class="txt"><h3>برتقال فريش</h3><p>معصور في الحال</p></div>
@@ -374,7 +374,7 @@ footer{
   <div class="foot-card">
     <div class="foot-row"><span>واي فاي</span><b>No2ta-Guest</b></div>
     <div class="foot-row"><span>الباسورد</span><b>welcome123</b></div>
-    <div class="foot-row"><span>إنستجرام</span><b>@no2ta.cafe</b></div>
+    <div class="foot-row"><span>إنستجرام</span><b dir="ltr">@no2ta.cafe</b></div>
   </div>
   <p class="note">
     الأسعار بالجنيه المصري وشاملة الضريبة<span class="sep">•</span>الأصناف والأسعار بتتغيّر في أي وقت من غير طباعة
