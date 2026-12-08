@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f766e">
+<title>حضاناتي — متابعة الاشتراكات</title>
+<style>
+:root{
+  --bg:#f4f6f5;--card:#fff;--ink:#14211f;--muted:#6b7b78;
+  --primary:#0f766e;--primary-dark:#0b5d57;--soft:#e6f4f2;
+  --green:#15803d;--green-soft:#dcfce7;
+  --red:#b91c1c;--red-soft:#fee2e2;
+  --amber:#a16207;--amber-soft:#fef3c7;
+  --line:#e4eae8;--r:16px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  font-family:"Segoe UI","Noto Kufi Arabic",Tahoma,system-ui,-apple-system,sans-serif;
+  background:var(--bg);color:var(--ink);font-size:16px;line-height:1.5;
+  padding-bottom:calc(28px + env(safe-area-inset-bottom));
+}
+header{
+  background:linear-gradient(160deg,#0f766e,#0b5d57);color:#fff;
+  padding:14px 16px 16px;padding-top:calc(14px + env(safe-area-inset-top));
+  box-shadow:0 2px 10px rgba(11,93,87,.18);
+}
+.brand{display:flex;align-items:center;gap:10px}
+.mark{width:38px;height:38px;border-radius:12px;background:rgba(255,255,255,.16);
+  display:grid;place-items:center;flex:0 0 auto}
+.mark svg{width:22px;height:22px;fill:#fff}
+.brand-txt{display:flex;flex-direction:column;line-height:1.25}
+.brand-txt b{font-size:17px;font-weight:700}
+.brand-txt span{font-size:12px;opacity:.85}
+.chip{margin-inline-start:auto;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35);
+  color:#fff;font-size:11px;padding:4px 9px;border-radius:999px;white-space:nowrap}
+main{padding:14px 14px 0;max-width:560px;margin:0 auto}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;margin-bottom:14px}
+.summary{
+  background:linear-gradient(160deg,#0f766e,#0b5d57);color:#fff;border:0;
+  border-radius:18px;padding:16px 16px 14px;margin-bottom:14px;
+  box-shadow:0 6px 18px rgba(11,93,87,.18)
+}
+.summary .lab{font-size:13px;opacity:.9;margin-bottom:2px}
+.summary .total{font-size:30px;font-weight:800;letter-spacing:-.5px;line-height:1.2}
+.summary .total small{font-size:15px;font-weight:600;opacity:.9}
+.split{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.split span{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.28);
+  border-radius:999px;padding:5px 11px;font-size:13px}
+.split b{font-weight:800}
+.countline{font-size:12px;opacity:.85;margin-top:10px}
+.sect-title{font-size:15px;font-weight:700;margin:2px 2px 10px}
+.headrow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 2px 10px}
+.headrow .sect-title{margin:0}
+.fl{margin-bottom:12px}
+.field{display:block;font-size:13px;font-weight:600;color:var(--muted);margin-bottom:6px}
+input[type=text],input[type=tel],input[type=number],input[type=date]{
+  width:100%;font-family:inherit;font-size:16px;color:var(--ink);
+  padding:12px;border:1.5px solid var(--line);border-radius:12px;background:#fbfdfc
+}
+input:focus{outline:none;border-color:var(--primary);background:#fff;box-shadow:0 0 0 3px var(--soft)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.chips{display:flex;gap:8px}
+.chip-btn{flex:1;border:1.5px solid var(--line);background:#fbfdfc;color:var(--muted);
+  font-family:inherit;font-size:14px;font-weight:700;padding:11px 8px;border-radius:12px;cursor:pointer}
+.chip-btn.on{border-color:var(--primary);background:var(--soft);color:var(--primary-dark)}
+.chip-btn.on.due{border-color:#fca5a5;background:var(--red-soft);color:var(--red)}
+.btn{border:0;border-radius:12px;padding:13px 16px;font-family:inherit;font-size:15px;font-weight:700;
+  background:var(--primary);color:#fff;cursor:pointer}
+.btn:active{background:var(--primary-dark)}
+.btn.ghost{background:var(--soft);color:var(--primary-dark)}
+.btn.muted{background:#eef2f1;color:#475569}
+.btn.sm{padding:9px 12px;font-size:13px;border-radius:10px}
+.btn.del{background:var(--red-soft);color:var(--red)}
+.btn.wide{width:100%}
+.actions{display:flex;gap:8px;margin-top:4px}
+.actions .btn{flex:1}
+.err{color:var(--red);font-size:13px;min-height:20px;margin-top:6px}
+.nrow{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:13px;margin-bottom:10px}
+.nhead{display:flex;align-items:center;gap:8px;justify-content:space-between}
+.nname{font-size:16px;font-weight:700}
+.pill{font-size:11px;font-weight:700;padding:4px 10px;border-radius:999px;white-space:nowrap}
+.pill.paid{background:var(--green-soft);color:var(--green)}
+.pill.due{background:var(--red-soft);color:var(--red)}
+.pill.late{background:var(--amber-soft);color:var(--amber)}
+.nmeta{font-size:13px;color:var(--muted);margin-top:6px}
+.nmeta b{color:var(--ink);font-weight:700}
+.ncode{font-size:13px;color:var(--muted);margin-top:4px}
+.ncode b{direction:ltr;unicode-bidi:embed;display:inline-block;color:var(--ink);letter-spacing:.5px}
+.nacts{display:flex;gap:8px;flex-wrap:wrap;margin-top:11px}
+.nacts .btn{flex:1 1 auto}
+.empty{background:var(--card);border:1px dashed #cfd9d6;border-radius:var(--r);
+  padding:26px 18px;text-align:center;color:var(--muted);font-size:14px;line-height:1.7}
+.empty b{color:var(--ink)}
+footer{max-width:560px;margin:6px auto 0;padding:0 16px;color:var(--muted);font-size:12px;line-height:1.7;text-align:center}
+#toast{position:fixed;inset-inline:0;bottom:18px;margin:0 auto;max-width:88vw;width:max-content;
+  background:#14211f;color:#fff;font-size:14px;padding:10px 16px;border-radius:999px;
+  opacity:0;transform:translateY(8px);pointer-events:none;transition:opacity .18s,transform .18s;z-index:50}
+#toast.on{opacity:1;transform:none}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div class="mark" aria-hidden="true">
+      <svg viewBox="0 0 24 24"><path d="M4 20.5V6.5l8-3.5 8 3.5v14z"/><path d="M9.5 20.5v-6h5v6"/><path d="M9 9.5h1.5M13.5 9.5H15"/></svg>
+    </div>
+    <div class="brand-txt">
+      <b>حضاناتي</b>
+      <span>متابعة الاشتراكات والدفع</span>
+    </div>
+    <span class="chip" id="countChip">0 حضانة</span>
+  </div>
+</header>
+
+<main>
+  <section class="summary">
+    <div class="lab">إجمالي الدخل الشهري</div>
+    <div class="total" id="totalIncome">0 <small>جنيه</small></div>
+    <div class="split">
+      <span>مدفوع: <b id="paidTotal">0</b></span>
+      <span>لسه: <b id="unpaidTotal">0</b></span>
+    </div>
+    <div class="countline" id="countLine">لسه مفيش حضانات مسجلة</div>
+  </section>
+
+  <section class="card" id="formCard" hidden>
+    <div class="sect-title" id="formTitle">إضافة حضانة</div>
+    <div class="fl">
+      <label class="field" for="fName">اسم الحضانة</label>
+      <input id="fName" type="text" autocomplete="off" placeholder="مثال: حضانة نور">
+    </div>
+    <div class="fl">
+      <label class="field" for="fPhone">رقم التواصل (اختياري)</label>
+      <input id="fPhone" type="tel" inputmode="tel" autocomplete="off" placeholder="01xxxxxxxxx">
+    </div>
+    <div class="fl">
+      <label class="field" for="fCode">كود الدخول</label>
+      <input id="fCode" type="text" autocomplete="off" spellcheck="false" placeholder="مثال: NOOR-4821">
+    </div>
+    <div class="two">
+      <div class="fl">
+        <label class="field" for="fStart">تاريخ البدء</label>
+        <input id="fStart" type="date">
+      </div>
+      <div class="fl">
+        <label class="field" for="fAmount">المبلغ الشهري (جنيه)</label>
+        <input id="fAmount" type="number" inputmode="numeric" min="0" step="50" placeholder="300">
+      </div>
+    </div>
+    <div class="fl">
+      <label class="field" for="fPaidUntil">مدفوع لحد تاريخ</label>
+      <input id="fPaidUntil" type="date">
+    </div>
+    <div class="fl">
+      <label class="field">الحالة</label>
+      <div class="chips" id="statusChips">
+        <button type="button" class="chip-btn on" data-status="paid">مدفوع</button>
+        <button type="button" class="chip-btn due" data-status="unpaid">مش مدفوع</button>
+      </div>
+    </div>
+    <div class="err" id="fErr"></div>
+    <div class="actions">
+      <button class="btn" id="saveBtn">حفظ</button>
+      <button class="btn muted" id="cancelBtn">إلغاء</button>
+    </div>
+  </section>
+
+  <div class="headrow">
+    <div class="sect-title">الحضانات</div>
+    <button class="btn sm" id="addBtn">+ إضافة حضانة</button>
+  </div>
+  <div id="list"></div>
+</main>
+
+<footer>
+  البيانات بتتحفظ على المتصفح ده بس، مفيش سيرفر. متمسحش بيانات المتصفح عشان متخسرهاش.
+</footer>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+  "use strict";
+
+  var KEY = "nursery-tracker-v1";
+  var MONTHS = ["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
+
+  function two(n){ return (n<10?"0":"") + n; }
+  function iso(d){ return d.getFullYear()+"-"+two(d.getMonth()+1)+"-"+two(d.getDate()); }
+  function parseISO(s){
+    if(!s) return null;
+    var p = String(s).split("-");
+    if(p.length !== 3) return null;
+    var d = new Date(Number(p[0]), Number(p[1])-1, Number(p[2]));
+    return isNaN(d.getTime()) ? null : d;
+  }
+  function addMonth(d){
+    var y = d.getFullYear(), m = d.getMonth()+1, day = d.getDate();
+    var nd = new Date(y, m, day);
+    if(nd.getDate() !== day) nd = new Date(y, m+1, 0);
+    return nd;
+  }
+  function fmtDate(s){
+    var d = parseISO(s);
+    if(!d) return "";
+    return d.getDate() + " " + MONTHS[d.getMonth()] + " " + d.getFullYear();
+  }
+  function money(n){ return Number(n||0).toLocaleString("en-US"); }
+  function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g, function(c){
+    return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+  function daysBetween(a, b){ return Math.round((b.getTime() - a.getTime()) / 86400000); }
+
+  var state = load();
+  function load(){
+    try{
+      var raw = localStorage.getItem(KEY);
+      if(raw){
+        var s = JSON.parse(raw);
+        if(s && Object.prototype.toString.call(s.list) === "[object Array]"){
+          s.list.forEach(function(n){
+            n.name = String(n.name || "");
+            n.phone = String(n.phone || "");
+            n.code = String(n.code || "");
+            n.start = String(n.start || "");
+            n.paidUntil = String(n.paidUntil || "");
+            n.amount = Number(n.amount) || 0;
+            n.paid = !!n.paid;
+          });
+          return s;
+        }
+      }
+    }catch(e){}
+    return {list: []};
+  }
+  function save(){
+    try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){}
+  }
+
+  var formCard = document.getElementById("formCard");
+  var formTitle = document.getElementById("formTitle");
+  var saveBtn = document.getElementById("saveBtn");
+  var fErr = document.getElementById("fErr");
+  var editId = null;
+  var status = "paid";
+
+  function setStatus(v){
+    status = v;
+    document.querySelectorAll("#statusChips .chip-btn").forEach(function(b){
+      b.classList.toggle("on", b.getAttribute("data-status") === v);
+    });
+  }
+  document.getElementById("statusChips").addEventListener("click", function(ev){
+    var b = ev.target.closest(".chip-btn");
+    if(!b) return;
+    setStatus(b.getAttribute("data-status"));
+  });
+
+  function openForm(item){
+    editId = item ? item.id : null;
+    formTitle.textContent = item ? "تعديل حضانة" : "إضافة حضانة";
+    saveBtn.textContent = item ? "حفظ التعديل" : "حفظ";
+    document.getElementById("fName").value = item ? item.name : "";
+    document.getElementById("fPhone").value = item ? item.phone : "";
+    document.getElementById("fCode").value = item ? item.code : "";
+    document.getElementById("fStart").value = item ? item.start : iso(new Date());
+    document.getElementById("fAmount").value = item ? (item.amount || "") : "";
+    document.getElementById("fPaidUntil").value = item ? item.paidUntil : "";
+    setStatus(item ? (item.paid ? "paid" : "unpaid") : "paid");
+    fErr.textContent = "";
+    formCard.hidden = false;
+    window.scrollTo(0, 0);
+    setTimeout(function(){ document.getElementById("fName").focus(); }, 120);
+  }
+  function closeForm(){
+    formCard.hidden = true;
+    editId = null;
+    fErr.textContent = "";
+  }
+  document.getElementById("addBtn").addEventListener("click", function(){ openForm(null); });
+  document.getElementById("cancelBtn").addEventListener("click", closeForm);
+
+  saveBtn.addEventListener("click", function(){
+    var name = document.getElementById("fName").value.trim();
+    var phone = document.getElementById("fPhone").value.trim();
+    var code = document.getElementById("fCode").value.trim();
+    var start = document.getElementById("fStart").value;
+    var amountRaw = document.getElementById("fAmount").value.trim();
+    var paidUntil = document.getElementById("fPaidUntil").value;
+
+    if(name.length < 2){ fErr.textContent = "اكتب اسم الحضانة (حرفين على الأقل)."; return; }
+    var amount = Number(String(amountRaw).replace(/[^\d.]/g, ""));
+    if(!amountRaw || !isFinite(amount) || amount <= 0){
+      fErr.textContent = "اكتب المبلغ الشهري بالجنيه (رقم أكبر من صفر).";
+      return;
+    }
+    amount = Math.round(amount);
+
+    if(editId){
+      var it = byId(editId);
+      if(it){
+        it.name = name; it.phone = phone; it.code = code; it.start = start;
+        it.amount = amount; it.paidUntil = paidUntil; it.paid = (status === "paid");
+      }
+      toast("تم تعديل " + name);
+    } else {
+      state.list.push({
+        id: "n" + Date.now().toString(36) + Math.floor(Math.random()*1000),
+        name: name, phone: phone, code: code, start: start,
+        amount: amount, paidUntil: paidUntil, paid: (status === "paid")
+      });
+      toast("تمت إضافة " + name);
+    }
+    save();
+    closeForm();
+    render();
+  });
+
+  function byId(id){
+    for(var i=0;i<state.list.length;i++) if(state.list[i].id === id) return state.list[i];
+    return null;
+  }
+
+  function renew(id){
+    var it = byId(id);
+    if(!it) return;
+    var base = parseISO(it.paidUntil);
+    var today = new Date(); today.setHours(0,0,0,0);
+    if(!base) base = today;
+    it.paidUntil = iso(addMonth(base));
+    it.paid = true;
+    save();
+    render();
+    toast(it.name + ": مدفوع لحد " + fmtDate(it.paidUntil));
+  }
+
+  function remove(id){
+    var it = byId(id);
+    if(!it) return;
+    if(!window.confirm("هتحذف " + it.name + " من القايمة. نكمل؟")) return;
+    state.list = state.list.filter(function(n){ return n.id !== id; });
+    save();
+    render();
+    toast("تم حذف " + it.name);
+  }
+
+  var listEl = document.getElementById("list");
+  listEl.addEventListener("click", function(ev){
+    var b = ev.target.closest("button[data-act]");
+    if(!b) return;
+    var id = b.getAttribute("data-id"), act = b.getAttribute("data-act");
+    if(act === "pay") renew(id);
+    else if(act === "edit") openForm(byId(id));
+    else if(act === "del") remove(id);
+  });
+
+  function render(){
+    var html = "", total = 0, paidSum = 0, unpaidSum = 0;
+    var today = new Date(); today.setHours(0,0,0,0);
+
+    state.list.forEach(function(n){
+      total += n.amount;
+      if(n.paid) paidSum += n.amount; else unpaidSum += n.amount;
+
+      var pill = n.paid
+        ? '<span class="pill paid">مدفوع</span>'
+        : '<span class="pill due">مش مدفوع</span>';
+
+      var until = parseISO(n.paidUntil);
+      var meta = money(n.amount) + " جنيه في الشهر";
+      if(until){
+        meta += " · مدفوع لحد " + fmtDate(n.paidUntil);
+        var diff = daysBetween(today, until);
+        if(diff < 0) pill += ' <span class="pill late">متأخر ' + Math.abs(diff) + " يوم</span>";
+        else if(!n.paid) pill += ' <span class="pill late">باقي ' + diff + " يوم</span>";
+      }
+
+      html += '<div class="nrow">'
+        + '<div class="nhead"><span class="nname">' + esc(n.name) + '</span><span>' + pill + '</span></div>'
+        + '<div class="nmeta">' + meta + '</div>'
+        + (n.code ? '<div class="ncode">كود الدخول: <b>' + esc(n.code) + '</b></div>' : '')
+        + (n.phone ? '<div class="ncode">رقم التواصل: <b dir="ltr">' + esc(n.phone) + '</b></div>' : '')
+        + '<div class="nacts">'
+        + '<button class="btn sm" data-act="pay" data-id="' + n.id + '">سجّل دفع شهر</button>'
+        + '<button class="btn sm ghost" data-act="edit" data-id="' + n.id + '">تعديل</button>'
+        + '<button class="btn sm del" data-act="del" data-id="' + n.id + '">حذف</button>'
+        + '</div></div>';
+    });
+
+    if(!state.list.length){
+      html = '<div class="empty"><b>لسه مفيش حضانات.</b><br>اضغط <b>+ إضافة حضانة</b> واكتب اسمها والمبلغ الشهري وكود الدخول، والإجمالي هيتحسب لوحده.'
+        + '<div style="margin-top:14px"><button class="btn" id="emptyAdd">+ إضافة أول حضانة</button></div></div>';
+    }
+
+    listEl.innerHTML = html;
+    var ea = document.getElementById("emptyAdd");
+    if(ea) ea.addEventListener("click", function(){ openForm(null); });
+
+    document.getElementById("totalIncome").innerHTML = money(total) + ' <small>جنيه</small>';
+    document.getElementById("paidTotal").textContent = money(paidSum);
+    document.getElementById("unpaidTotal").textContent = money(unpaidSum);
+    document.getElementById("countChip").textContent = state.list.length + " حضانة";
+    document.getElementById("countLine").textContent = state.list.length
+      ? (state.list.length + " حضانة مسجلة")
+      : "لسه مفيش حضانات مسجلة";
+  }
+
+  var toastEl = document.getElementById("toast"), toastTimer;
+  function toast(msg){
+    toastEl.textContent = msg;
+    toastEl.classList.add("on");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ toastEl.classList.remove("on"); }, 2200);
+  }
+
+  render();
+})();
+</script>
+</body>
+</html>
