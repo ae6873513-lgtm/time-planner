@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1f2a24">
+<meta name="description" content="منيو رقمي تجريبي لكافيه خيالي، نموذج عرض لمنيو بكود QR.">
+<title>كافيه نُقطة | المنيو</title>
+<style>
+:root{
+  --bg:#fbf7f0;
+  --card:#ffffff;
+  --ink:#1b231f;
+  --muted:#6c7873;
+  --accent:#1f6b4f;
+  --accent-soft:#e7f0ea;
+  --gold:#b5793a;
+  --line:#ece5d9;
+  --chip:#f1ebe1;
+  --radius:16px;
+  --shadow:0 1px 2px rgba(20,30,25,.05), 0 10px 26px rgba(20,30,25,.06);
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#101413;--card:#181f1c;--ink:#f0efe8;
+    --muted:#9daba3;--accent:#63c39a;--accent-soft:#1e2b25;--gold:#e0a868;
+    --line:#26302b;--chip:#1e2622;--shadow:none;
+  }
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+body{
+  margin:0;background:var(--bg);color:var(--ink);
+  font-family:system-ui,-apple-system,"Segoe UI",Tahoma,"Noto Naskh Arabic",Arial,sans-serif;
+  line-height:1.55;-webkit-font-smoothing:antialiased;
+  padding-bottom:28px;
+}
+img,svg{display:block}
+a{color:inherit;text-decoration:none}
+
+/* ---------- top bar ---------- */
+.topbar{
+  position:sticky;top:0;z-index:30;
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:10px 16px;background:var(--bg);
+  border-bottom:1px solid var(--line);
+}
+.brand{display:flex;align-items:center;gap:9px;min-width:0}
+.mark{
+  width:36px;height:36px;border-radius:11px;flex:0 0 auto;
+  background:var(--accent);color:#fff;display:grid;place-items:center;
+}
+.mark svg{width:20px;height:20px}
+.brand b{display:block;font-size:15px;line-height:1.2}
+.brand small{display:block;font-size:11.5px;color:var(--muted)}
+.demo{
+  font-size:11px;color:var(--gold);background:transparent;
+  border:1px solid var(--gold);border-radius:999px;padding:3px 9px;white-space:nowrap;
+}
+
+/* ---------- hero ---------- */
+.hero{padding:20px 16px 14px;text-align:center}
+.hero h1{
+  margin:0 0 6px;font-size:26px;letter-spacing:-.2px;
+}
+.hero p{margin:0 0 12px;color:var(--muted);font-size:13.5px}
+.hero .chips{display:flex;gap:7px;justify-content:center;flex-wrap:wrap}
+.pill{
+  font-size:12px;background:var(--chip);color:var(--ink);
+  border-radius:999px;padding:5px 11px;white-space:nowrap;
+}
+
+/* ---------- category tabs ---------- */
+.tabs{
+  position:sticky;top:57px;z-index:20;
+  display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;
+  padding:9px 16px;background:var(--bg);
+  border-bottom:1px solid var(--line);
+}
+.tabs::-webkit-scrollbar{display:none}
+.tabs a{
+  flex:0 0 auto;font-size:13px;font-weight:600;
+  padding:7px 13px;border-radius:999px;
+  background:var(--chip);color:var(--muted);
+  transition:background .15s,color .15s;
+}
+.tabs a.on{background:var(--accent);color:#fff}
+
+/* ---------- sections ---------- */
+main{padding:0 16px;max-width:620px;margin:0 auto}
+.cat{padding-top:26px;scroll-margin-top:118px}
+.cat h2{
+  font-size:17px;margin:0 0 12px;display:flex;align-items:center;gap:8px;
+}
+.cat h2 span{font-size:19px}
+.list{display:flex;flex-direction:column;gap:10px}
+.item{
+  display:flex;align-items:flex-start;gap:12px;
+  background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  padding:12px 14px;box-shadow:var(--shadow);
+}
+.txt{min-width:0;flex:1}
+.txt h3{
+  margin:0;font-size:14.5px;font-weight:700;line-height:1.4;
+  display:flex;align-items:center;gap:6px;flex-wrap:wrap;
+}
+.txt p{margin:3px 0 0;font-size:12.5px;color:var(--muted);line-height:1.45}
+.price{
+  flex:0 0 auto;display:flex;align-items:baseline;gap:2px;
+  background:var(--accent-soft);color:var(--accent);
+  border-radius:10px;padding:5px 9px;
+}
+.price b{font-size:15px;font-weight:800;font-variant-numeric:tabular-nums}
+.price span{font-size:10.5px;font-weight:600;opacity:.85}
+.badge{
+  font-style:normal;font-size:10px;font-weight:700;
+  border-radius:6px;padding:1.5px 6px;white-space:nowrap;
+}
+.b-top{background:#fff1d8;color:#9a6416}
+.b-veg{background:#e6f3e7;color:#2b7a3f}
+.b-new{background:#fde8e6;color:#b23c30}
+@media (prefers-color-scheme: dark){
+  .b-top{background:#33280f;color:#e8b661}
+  .b-veg{background:#152a1b;color:#6fce8a}
+  .b-new{background:#301b19;color:#ef8d80}
+}
+
+/* ---------- footer ---------- */
+footer{
+  max-width:620px;margin:34px auto 0;padding:0 16px;
+}
+.foot-card{
+  background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  padding:14px 16px;display:flex;flex-direction:column;gap:8px;
+}
+.foot-row{display:flex;justify-content:space-between;gap:10px;font-size:13px}
+.foot-row span:first-child{color:var(--muted)}
+.foot-row b{font-weight:700}
+.note{
+  margin:14px 0 0;text-align:center;font-size:11.5px;color:var(--muted);line-height:1.7;
+}
+.note .sep{opacity:.5;margin:0 4px}
+@media (min-width:520px){
+  .hero h1{font-size:30px}
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="mark" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4 8h12v5a6 6 0 0 1-12 0V8Z"/>
+        <path d="M16 9h1.5a2.5 2.5 0 0 1 0 5H16"/>
+        <path d="M6 4.5c0 .8.9 1 .9 1.8M10 4.2c0 .9.9 1.1.9 1.9"/>
+      </svg>
+    </span>
+    <div>
+      <b>كافيه نُقطة</b>
+      <small>المنيو</small>
+    </div>
+  </div>
+  <span class="demo">نموذج تجريبي</span>
+</header>
+
+<section class="hero">
+  <h1>كافيه نُقطة</h1>
+  <p>قهوة على مزاجك، وفطار لحد الضهر</p>
+  <div class="chips">
+    <span class="pill">🕗 يوميًا ٨ صباحًا لـ ١٢ بالليل</span>
+    <span class="pill">🪑 ترابيزة ٧</span>
+  </div>
+</section>
+
+<nav class="tabs" id="tabs" aria-label="أقسام المنيو">
+  <a href="#coffee" class="on">☕ القهوة</a>
+  <a href="#cold">🧊 الباردة</a>
+  <a href="#breakfast">🍳 الفطار</a>
+  <a href="#sandwiches">🥪 السندوتشات</a>
+  <a href="#desserts">🍰 الحلويات</a>
+  <a href="#juices">🥤 العصائر</a>
+</nav>
+
+<main>
+
+  <section class="cat" id="coffee">
+    <h2><span>☕</span> القهوة الساخنة</h2>
+    <div class="list">
+      <article class="item">
+        <div class="txt"><h3>إسبريسو سنجل</h3><p>شوت واحد من توليفة البيت</p></div>
+        <div class="price"><b>35</b><span>ج.م</span></div>
+      </article>
+      <article class="item">
+        <div class="txt"><h3>إسبريسو دوبل <em class="badge b-top">الأكثر طلبًا</em></h3><p>شوتين، طعم أقوى ولمّة أكتر</p></div>
+        <div class="price"><b>45</b><span>ج.م</span></div>
+      </article>
+      <article class="item">
+        <div class="txt"><h3>أمريكانو</h3><p>إسبريسو ومياه ساخنة</p></div>
+        <div class="price"><b>50</b><span>ج.م</span></div>
+      </article>
+      <article class="item">
+        <div class="txt"><h3>كابتشينو</h3><p>إسبريسو، لبن مبخّر ورغوة</p></div>
+        <div class="price"><b>65</b><span>ج.م</span></div>
+      </article>
+      <article class="item">
+        <div class="txt"><h3>لاتيه</h3><p>لبن أكتر من القهوة</p></div>
+        <div class="price"><b>65</b><span>ج.م</span></div>
+      </article>
+      <article class="item">
+        <div class="txt"><h3>فلات وايت</h3><p>لبن مبخّر برغوة ناعمة</p></div>
+        <div class="price"><b>70</b><span>ج.م</span></div>
+      </article>
+      <article class="item">
+        <div class="txt"><h3>موكا</h3><p>قهوة وشوكولاتة</p></div>
+        <div class="price"><b>75</b><span>ج.م</span></div>
+      </article>
+      <article class="item">
+        <div class="txt"><h3>قهوة تركي</h3><p>على الرملة، سادة أو سكر زيادة</p></div>
+        <div class="price"><b>40</b><span>ج.م</span></div>
+      </article>
+      <article class="item">
+        <div class="txt"><h3>نسكافيه باللبن</h3><p>ساخن أو بارد</p></div>
+        <div class="price"><b>50</b><span>ج.م</span></div>
+      </article>
+    </div>
+  </section>
+
+  <section class="cat" id="cold">
+    <h2><span>🧊</span> المشروبات الباردة</h2>
+    <div class="list">
+      <article class="item">
+        <div class="txt"><h3>آيس لاتيه</h3><p>إسبريسو، لبن وتلج</p></div>
+        <div class="price"><b>75</b><span>ج.م</span></div>
+      </article>
+      <article class="item">
+        <div class="txt"><h3>آيس سبانيش لاتيه <em class="badge b-top">الأكثر طلبًا</em></h3><p>لبن مكثّف محلّى مع قهوة باردة</p></div>
+        <div class="price"><b>85</b><span>ج.م</span></div>
+      </article>
+      <article class="item">
+        <div class="txt"><h3>آيس موكا</h3><p>قهوة باردة وصوص شوكولاتة</p></div>
+        <div class="price"><b>85</b><span>ج.م</span></div>
+      </article>
+      <article class="item">
+        <div class="txt"><h3>فرابيه كراميل</h3><p>مخفوق بارد بالكراميل</p></div>
+        <div class="price"><b>90</b><span>ج.م</span></div>
+      </article>
+      <article class="item">
+        <div class="txt"><h3>ميلك شيك شوكولاتة</h3><p>لبن، آيس كريم وشوكولاتة</p></div>
+        <div class="price"><b>95</b><span>ج.م</span></div>
+      </article>
+      <article class="item">
+        <div class="txt"><h3>آيس تي خوخ</h3><p>شاي مثلّج بطعم الخوخ</p></div>
+        <div class="price"><b>60</b><span>ج.م</span></div>
+      </article>
+      <article class="item">
+        <div class="txt"><h3>ليمون بالنعناع</h3><p>فريش ومثلّج</p></div>
+        <div class="price"><b>55</b><span>ج.م</span></div>
+      </article>
+    </div>
+  </section>
+
+  <section class="cat" id="breakfast">
+    <h2><span>🍳</span> الفطار</h2>
+    <div class="list">
+      <article class="item">
+        <div class="txt"><h3>فول مدمس</h3><p>بالزيت الحار والليمون، ومعاه عيش بلدي</p></div>
+        <div class="price"><b>55</b><span>ج.م</span></div>
+      </article>
+      <article class="item">
+        <div class="txt"><h3>طعمية (٤ قطع) <em class="badge b-veg">نباتي</em></h3><p>مقرمشة، ومعاها طحينة</p></div>
+        <div class="price"><b>40</b><span>ج.م</span></div>
+      </article>
+      <article class="item">
+        <div class="txt"><h3>شكشوكة <em class="badge b-veg">نباتي</em></h3><p>بيض في صلصة طماطم وفلفل</p></div>
+        <div class="price"><b>75</b><span>ج.م</span></div>
+      </article>
+      <article class="item">
+        <div class="txt"><h3>أومليت جبنة</h3><p>بيض وجبنة رومي أو شيدر</p></div>
+        <div class="price"><b>80</b><span>ج.م</span></div>
+      </article>
+      <article class="item">
+        <div class="txt"><h3>توست أفوكادو <em class="badge b-new">جديد</em></h3><p>عيش توست، أفوكادو وبيض مسلوق</p></div>
+        <div class="price"><b>110</b><span>ج.م</span></div>
+      </article>
+      <article class="item">
+        <div class="txt"><h3>بان كيك بالعسل <em class="badge b-veg">نباتي</em></h3><p>٣ قطع، عسل وزبدة</p></div>
+        <div class="price"><b>90</b><span>ج.م</span></div>
+      </article>
+    </div>
+  </section>
+
+  <section class="cat" id="sandwiches">
+    <h2><span>🥪</span> السندوتشات</h2>
+    <div class="list">
+      <article class="item">
+        <div class="txt"><h3>كلوب ساندوتش</h3><p>فراخ، جبنة وخضار، ومعاه بطاطس</p></div>
+        <div class="price"><b>120</b><span>ج.م</span></div>
+      </article>
+      <article class="item">
+        <div class="txt"><h3>ساندوتش تونة</h3><p>تونة، مايونيز وخس</p></div>
+        <div class="price"><b>95</b><span>ج.م</span></div>
+      </article>
+      <article class="item">
+        <div class="txt"><h3>جبنة حلوم مشوي <em class="badge b-veg">نباتي</em></h3><p>حلوم مشوي مع طماطم وزعتر</p></div>
+        <div class="price"><b>100</b><span>ج.م</span></div>
+      </article>
+      <article class="item">
+        <div class="txt"><h3>فراخ مشوية</h3><p>صدور فراخ مشوية وصوص خاص</p></div>
+        <div class="price"><b>130</b><span>ج.م</span></div>
+      </article>
+      <article class="item">
+        <div class="txt"><h3>برجر لحم <em class="badge b-new">جديد</em></h3><p>لحمة ١٥٠ جرام، جبنة وصوص</p></div>
+        <div class="price"><b>145</b><span>ج.م</span></div>
+      </article>
+    </div>
+  </section>
+
+  <section class="cat" id="desserts">
+    <h2><span>🍰</span> الحلويات</h2>
+    <div class="list">
+      <article class="item">
+        <div class="txt"><h3>تشيز كيك لوتس <em class="badge b-top">الأكثر طلبًا</em></h3><p>قطعة، مع صوص لوتس</p></div>
+        <div class="price"><b>85</b><span>ج.م</span></div>
+      </article>
+      <article class="item">
+        <div class="txt"><h3>براوني بالشوكولاتة</h3><p>ساخن، ومعاه آيس كريم لو حبيت</p></div>
+        <div class="price"><b>80</b><span>ج.م</span></div>
+      </article>
+      <article class="item">
+        <div class="txt"><h3>كرواسون شوكولاتة</h3><p>مخبوز طازة كل يوم</p></div>
+        <div class="price"><b>55</b><span>ج.م</span></div>
+      </article>
+      <article class="item">
+        <div class="txt"><h3>أم علي</h3><p>باللبن والمكسرات</p></div>
+        <div class="price"><b>75</b><span>ج.م</span></div>
+      </article>
+      <article class="item">
+        <div class="txt"><h3>تيراميسو</h3><p>قهوة وكريمة ماسكاربوني</p></div>
+        <div class="price"><b>90</b><span>ج.م</span></div>
+      </article>
+    </div>
+  </section>
+
+  <section class="cat" id="juices">
+    <h2><span>🥤</span> العصائر</h2>
+    <div class="list">
+      <article class="item">
+        <div class="txt"><h3>برتقال فريش</h3><p>معصور في الحال</p></div>
+        <div class="price"><b>60</b><span>ج.م</span></div>
+      </article>
+      <article class="item">
+        <div class="txt"><h3>مانجو</h3><p>فريش، حسب الموسم</p></div>
+        <div class="price"><b>75</b><span>ج.م</span></div>
+      </article>
+      <article class="item">
+        <div class="txt"><h3>فراولة</h3><p>فريش مع شوية سكر</p></div>
+        <div class="price"><b>70</b><span>ج.م</span></div>
+      </article>
+      <article class="item">
+        <div class="txt"><h3>بطيخ <em class="badge b-new">موسمي</em></h3><p>عصير بطيخ مثلّج</p></div>
+        <div class="price"><b>65</b><span>ج.م</span></div>
+      </article>
+      <article class="item">
+        <div class="txt"><h3>ديتوكس أخضر <em class="badge b-veg">نباتي</em></h3><p>تفاح، خيار، نعناع وليمون</p></div>
+        <div class="price"><b>80</b><span>ج.م</span></div>
+      </article>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="foot-card">
+    <div class="foot-row"><span>واي فاي</span><b>No2ta-Guest</b></div>
+    <div class="foot-row"><span>الباسورد</span><b>welcome123</b></div>
+    <div class="foot-row"><span>إنستجرام</span><b>@no2ta.cafe</b></div>
+  </div>
+  <p class="note">
+    الأسعار بالجنيه المصري وشاملة الضريبة<span class="sep">•</span>الأصناف والأسعار بتتغيّر في أي وقت من غير طباعة
+  </p>
+  <p class="note">
+    نموذج عرض تجريبي: الكافيه والأصناف والأسعار كلها وهمية، والغرض توضيح شكل المنيو الرقمي.
+  </p>
+</footer>
+
+<script>
+(function(){
+  var links = Array.prototype.slice.call(document.querySelectorAll('#tabs a'));
+  var secs = links.map(function(a){ return document.querySelector(a.getAttribute('href')); });
+  var current = -1;
+
+  function setActive(i){
+    if(i === current || i < 0) return;
+    current = i;
+    links.forEach(function(a, j){ a.classList.toggle('on', j === i); });
+    var a = links[i];
+    if(a && a.parentNode.scrollWidth > a.parentNode.clientWidth){
+      var left = a.offsetLeft - (a.parentNode.clientWidth - a.offsetWidth)/2;
+      a.parentNode.scrollTo({left:left, behavior:'smooth'});
+    }
+  }
+
+  function onScroll(){
+    var y = window.scrollY + 140;
+    var idx = 0;
+    for(var i = 0; i < secs.length; i++){
+      if(secs[i] && secs[i].offsetTop <= y) idx = i;
+    }
+    setActive(idx);
+  }
+
+  var ticking = false;
+  window.addEventListener('scroll', function(){
+    if(ticking) return;
+    ticking = true;
+    requestAnimationFrame(function(){ onScroll(); ticking = false; });
+  }, {passive:true});
+
+  onScroll();
+})();
+</script>
+</body>
+</html>
