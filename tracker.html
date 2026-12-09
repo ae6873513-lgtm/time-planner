@@ -98,6 +98,11 @@ footer{max-width:560px;margin:6px auto 0;padding:0 16px;color:var(--muted);font-
   background:#14211f;color:#fff;font-size:14px;padding:10px 16px;border-radius:999px;
   opacity:0;transform:translateY(8px);pointer-events:none;transition:opacity .18s,transform .18s;z-index:50}
 #toast.on{opacity:1;transform:none}
+.nlink{font-size:13px;color:var(--muted);margin-top:6px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.nlink a{color:var(--primary);font-weight:700;text-decoration:none}
+.nlink .btn{padding:5px 10px;font-size:12.5px}
+#seedCard{background:linear-gradient(180deg,#e6f4f2,#fff)}
+#seedCard p{font-size:13.5px;color:var(--muted);margin:0 0 12px;line-height:1.65}
 </style>
 </head>
 <body>
@@ -124,6 +129,12 @@ footer{max-width:560px;margin:6px auto 0;padding:0 16px;color:var(--muted);font-
       <span>لسه: <b id="unpaidTotal">0</b></span>
     </div>
     <div class="countline" id="countLine">لسه مفيش حضانات مسجلة</div>
+  </section>
+
+  <section class="card" id="seedCard" hidden>
+    <div class="sect-title">الحضانات اللي شغالة دلوقتي</div>
+    <p>عندك <b id="seedCount">9</b> حضانة شغالة في النظام. زرار واحد بيضيفهم هنا بالاسم والكود واللينك، من غير تاريخ دفع لحد ما تقبض منهم. أول ما تدوس <b>سجّل دفع شهر</b> التاريخ بيتحسب لوحده (250 جنيه أول شهر، وبعدها 150 في الشهر).</p>
+    <button class="btn" id="seedBtn">ضيف الـ9 حضانات بضغطة</button>
   </section>
 
   <section class="card" id="formCard" hidden>
@@ -153,6 +164,10 @@ footer{max-width:560px;margin:6px auto 0;padding:0 16px;color:var(--muted);font-
     <div class="fl">
       <label class="field" for="fPaidUntil">مدفوع لحد تاريخ</label>
       <input id="fPaidUntil" type="date">
+    </div>
+    <div class="fl">
+      <label class="field" for="fLink">لينك نسخة الحضانة (اختياري)</label>
+      <input id="fLink" type="url" dir="ltr" autocomplete="off" spellcheck="false" placeholder="https://...nursery-client.html?n=nabta">
     </div>
     <div class="fl">
       <label class="field">الحالة</label>
@@ -186,6 +201,20 @@ footer{max-width:560px;margin:6px auto 0;padding:0 16px;color:var(--muted);font-
   "use strict";
 
   var KEY = "nursery-tracker-v1";
+
+  /* التسعة اللي شغالين في النظام دلوقتي */
+  var CLIENT_BASE = "https://ae6873513-lgtm.github.io/nursery-manager/nursery-client.html";
+  var SEED_CLIENTS = [
+    {name:"حضانة نجوم",                   code:"NOOR-4821",    link:CLIENT_BASE,                              paidUntil:""},
+    {name:"وندر لاند أكاديمي للغات",       code:"WONDER-6734",  link:CLIENT_BASE + "?n=wonder-land",           paidUntil:""},
+    {name:"مقرأة الروضة",                 code:"RAWDA-5820",   link:CLIENT_BASE + "?n=rawda",                 paidUntil:""},
+    {name:"بيبي شوجر",                    code:"SUGAR-7142",   link:CLIENT_BASE + "?n=baby-sugar",            paidUntil:""},
+    {name:"براعم الإيمان",                code:"BARAEM-5038",  link:CLIENT_BASE + "?n=baraem-el-iman",        paidUntil:""},
+    {name:"كوكب العباقرة",                code:"PLANET-6149",  link:CLIENT_BASE + "?n=planet-of-geniuses",    paidUntil:""},
+    {name:"حضانة نبتة",                   code:"NABTA-2658",   link:CLIENT_BASE + "?n=nabta",                 paidUntil:""},
+    {name:"الأكاديمية البريطانية للأطفال", code:"BRITISH-4826", link:CLIENT_BASE + "?n=british-academy",       paidUntil:""},
+    {name:"Kayan Montessori Academy",     code:"KAYAN-7315",   link:CLIENT_BASE + "?n=kayan-montessori",      paidUntil:""}
+  ];
   var MONTHS = ["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
 
   function two(n){ return (n<10?"0":"") + n; }
@@ -226,6 +255,8 @@ footer{max-width:560px;margin:6px auto 0;padding:0 16px;color:var(--muted);font-
             n.code = String(n.code || "");
             n.start = String(n.start || "");
             n.paidUntil = String(n.paidUntil || "");
+            n.link = String(n.link || "");
+            n.firstAmount = Number(n.firstAmount) || 0;
             n.amount = Number(n.amount) || 0;
             n.paid = !!n.paid;
           });
@@ -268,6 +299,7 @@ footer{max-width:560px;margin:6px auto 0;padding:0 16px;color:var(--muted);font-
     document.getElementById("fStart").value = item ? item.start : iso(new Date());
     document.getElementById("fAmount").value = item ? (item.amount || "") : "";
     document.getElementById("fPaidUntil").value = item ? item.paidUntil : "";
+    document.getElementById("fLink").value = item ? (item.link || "") : "";
     setStatus(item ? (item.paid ? "paid" : "unpaid") : "paid");
     fErr.textContent = "";
     formCard.hidden = false;
@@ -289,6 +321,7 @@ footer{max-width:560px;margin:6px auto 0;padding:0 16px;color:var(--muted);font-
     var start = document.getElementById("fStart").value;
     var amountRaw = document.getElementById("fAmount").value.trim();
     var paidUntil = document.getElementById("fPaidUntil").value;
+    var link = document.getElementById("fLink").value.trim();
 
     if(name.length < 2){ fErr.textContent = "اكتب اسم الحضانة (حرفين على الأقل)."; return; }
     var amount = Number(String(amountRaw).replace(/[^\d.]/g, ""));
@@ -303,12 +336,13 @@ footer{max-width:560px;margin:6px auto 0;padding:0 16px;color:var(--muted);font-
       if(it){
         it.name = name; it.phone = phone; it.code = code; it.start = start;
         it.amount = amount; it.paidUntil = paidUntil; it.paid = (status === "paid");
+        it.link = link;
       }
       toast("تم تعديل " + name);
     } else {
       state.list.push({
         id: "n" + Date.now().toString(36) + Math.floor(Math.random()*1000),
-        name: name, phone: phone, code: code, start: start,
+        name: name, phone: phone, code: code, link: link, start: start,
         amount: amount, paidUntil: paidUntil, paid: (status === "paid")
       });
       toast("تمت إضافة " + name);
@@ -328,12 +362,15 @@ footer{max-width:560px;margin:6px auto 0;padding:0 16px;color:var(--muted);font-
     if(!it) return;
     var base = parseISO(it.paidUntil);
     var today = new Date(); today.setHours(0,0,0,0);
+    var firstPay = !it.paidUntil;
     if(!base) base = today;
     it.paidUntil = iso(addMonth(base));
     it.paid = true;
     save();
     render();
-    toast(it.name + ": مدفوع لحد " + fmtDate(it.paidUntil));
+    toast(firstPay && it.firstAmount
+      ? it.name + ": أول شهر " + money(it.firstAmount) + " — مدفوع لحد " + fmtDate(it.paidUntil)
+      : it.name + ": مدفوع لحد " + fmtDate(it.paidUntil));
   }
 
   function remove(id){
@@ -346,6 +383,62 @@ footer{max-width:560px;margin:6px auto 0;padding:0 16px;color:var(--muted);font-
     toast("تم حذف " + it.name);
   }
 
+  /* ---------- تحميل التسعة اللي شغالين ---------- */
+  function seedMissing(){
+    var codes = {}, names = {};
+    state.list.forEach(function(n){
+      if(n.code) codes[String(n.code).toUpperCase()] = 1;
+      if(n.name) names[String(n.name).trim()] = 1;
+    });
+    return SEED_CLIENTS.filter(function(s){
+      return !codes[s.code.toUpperCase()] && !names[s.name];
+    });
+  }
+
+  function seedAdd(){
+    var miss = seedMissing();
+    if(!miss.length){ toast("التسعة كلهم موجودين بالفعل"); return; }
+    var msg = "هضيف " + miss.length + " حضانة للقائمة:\n\n"
+      + miss.map(function(s){ return "• " + s.name + " (" + s.code + ")"; }).join("\n")
+      + "\n\nالحضانات اللي عندك مش هتتغير ولا تتمسح. نكمل؟";
+    if(!window.confirm(msg)) return;
+    var today = iso(new Date());
+    miss.forEach(function(s, i){
+      state.list.push({
+        id: "n" + Date.now().toString(36) + i + Math.floor(Math.random()*1000),
+        name: s.name, phone: "", code: s.code, link: s.link || "", start: "",
+        amount: 150, firstAmount: 250, paidUntil: s.paidUntil || "", paid: false
+      });
+    });
+    save();
+    render();
+    toast("اتضافوا " + miss.length + " حضانة — علّم على اللي دفع");
+  }
+
+  function updateSeedCard(){
+    var card = document.getElementById("seedCard");
+    if(!card) return;
+    var miss = seedMissing();
+    if(!miss.length){ card.hidden = true; return; }
+    card.hidden = false;
+    document.getElementById("seedCount").textContent = miss.length;
+  }
+
+  function copyTxt(t, msg){
+    if(!t){ toast("مفيش لينك محفوظ للحضانة دي"); return; }
+    function ok(){ toast(msg); }
+    function fb(){
+      var ta = document.createElement("textarea");
+      ta.value = t; ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      try{ document.execCommand("copy"); ok(); }catch(e){ toast("مقدرتش أنسخ"); }
+      document.body.removeChild(ta);
+    }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(t).then(ok).catch(fb);
+    } else { fb(); }
+  }
+
   var listEl = document.getElementById("list");
   listEl.addEventListener("click", function(ev){
     var b = ev.target.closest("button[data-act]");
@@ -354,6 +447,7 @@ footer{max-width:560px;margin:6px auto 0;padding:0 16px;color:var(--muted);font-
     if(act === "pay") renew(id);
     else if(act === "edit") openForm(byId(id));
     else if(act === "del") remove(id);
+    else if(act === "copy"){ var it0 = byId(id); copyTxt(it0 ? it0.link : "", "اللينك اتنسخ ✅"); }
   });
 
   function render(){
@@ -370,6 +464,7 @@ footer{max-width:560px;margin:6px auto 0;padding:0 16px;color:var(--muted);font-
 
       var until = parseISO(n.paidUntil);
       var meta = money(n.amount) + " جنيه في الشهر";
+      if(!n.paidUntil && n.firstAmount) meta += " · أول شهر " + money(n.firstAmount);
       if(until){
         meta += " · مدفوع لحد " + fmtDate(n.paidUntil);
         var diff = daysBetween(today, until);
@@ -381,6 +476,9 @@ footer{max-width:560px;margin:6px auto 0;padding:0 16px;color:var(--muted);font-
         + '<div class="nhead"><span class="nname">' + esc(n.name) + '</span><span>' + pill + '</span></div>'
         + '<div class="nmeta">' + meta + '</div>'
         + (n.code ? '<div class="ncode">كود الدخول: <b>' + esc(n.code) + '</b></div>' : '')
+        + (n.link ? '<div class="nlink"><span>نسخة الحضانة</span>'
+            + '<a href="' + esc(n.link) + '" target="_blank" rel="noopener">افتح</a>'
+            + '<button class="btn sm ghost" data-act="copy" data-id="' + n.id + '">نسخ اللينك</button></div>' : '')
         + (n.phone ? '<div class="ncode">رقم التواصل: <b dir="ltr">' + esc(n.phone) + '</b></div>' : '')
         + '<div class="nacts">'
         + '<button class="btn sm" data-act="pay" data-id="' + n.id + '">سجّل دفع شهر</button>'
@@ -405,7 +503,11 @@ footer{max-width:560px;margin:6px auto 0;padding:0 16px;color:var(--muted);font-
     document.getElementById("countLine").textContent = state.list.length
       ? (state.list.length + " حضانة مسجلة")
       : "لسه مفيش حضانات مسجلة";
+
+    updateSeedCard();
   }
+
+  document.getElementById("seedBtn").addEventListener("click", seedAdd);
 
   var toastEl = document.getElementById("toast"), toastTimer;
   function toast(msg){
