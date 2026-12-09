@@ -384,9 +384,16 @@ footer{max-width:560px;margin:6px auto 0;padding:0 16px;color:var(--muted);font-
   }
 
   /* ---------- تحميل التسعة اللي شغالين ---------- */
+  function isExampleRow(n){
+    var nm = String(n.name || "").trim();
+    var ph = String(n.phone || "").replace(/\D/g, "");
+    return nm === "حضانة نور" || ph === "01001234567";
+  }
+
   function seedMissing(){
     var codes = {}, names = {};
     state.list.forEach(function(n){
+      if(isExampleRow(n)) return;
       if(n.code) codes[String(n.code).toUpperCase()] = 1;
       if(n.name) names[String(n.name).trim()] = 1;
     });
@@ -395,12 +402,20 @@ footer{max-width:560px;margin:6px auto 0;padding:0 16px;color:var(--muted);font-
     });
   }
 
+  function hasExampleRow(){
+    var yes = false;
+    state.list.forEach(function(n){ if(isExampleRow(n)) yes = true; });
+    return yes;
+  }
+
   function seedAdd(){
     var miss = seedMissing();
     if(!miss.length){ toast("التسعة كلهم موجودين بالفعل"); return; }
     var msg = "هضيف " + miss.length + " حضانة للقائمة:\n\n"
       + miss.map(function(s){ return "• " + s.name + " (" + s.code + ")"; }).join("\n")
-      + "\n\nالحضانات اللي عندك مش هتتغير ولا تتمسح. نكمل؟";
+      + "\n\nالحضانات اللي عندك مش هتتغير ولا تتمسح."
+      + (hasExampleRow() ? "\n\nملحوظة: صف المثال (حضانة نور) هيفضل زي ما هو — امسحه بزرار حذف لو مش عايزه." : "")
+      + "\n\nنكمل؟";
     if(!window.confirm(msg)) return;
     var today = iso(new Date());
     miss.forEach(function(s, i){
