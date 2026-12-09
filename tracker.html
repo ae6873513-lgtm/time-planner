@@ -133,8 +133,8 @@ footer{max-width:560px;margin:6px auto 0;padding:0 16px;color:var(--muted);font-
 
   <section class="card" id="seedCard" hidden>
     <div class="sect-title">الحضانات اللي شغالة دلوقتي</div>
-    <p>عندك <b id="seedCount">9</b> حضانة شغالة في النظام. زرار واحد بيضيفهم هنا بالاسم والكود واللينك، من غير تاريخ دفع لحد ما تقبض منهم. أول ما تدوس <b>سجّل دفع شهر</b> التاريخ بيتحسب لوحده (250 جنيه أول شهر، وبعدها 150 في الشهر).</p>
-    <button class="btn" id="seedBtn">ضيف الـ9 حضانات بضغطة</button>
+    <p>عندك <b id="seedCount">8</b> حضانة شغالة في النظام. زرار واحد بيضيفهم هنا بالاسم والكود واللينك، من غير تاريخ دفع لحد ما تقبض منهم. أول ما تدوس <b>سجّل دفع شهر</b> التاريخ بيتحسب لوحده (250 جنيه أول شهر، وبعدها 150 في الشهر).</p>
+    <button class="btn" id="seedBtn">ضيف الـ8 حضانات بضغطة</button>
   </section>
 
   <section class="card" id="formCard" hidden>
@@ -149,7 +149,7 @@ footer{max-width:560px;margin:6px auto 0;padding:0 16px;color:var(--muted);font-
     </div>
     <div class="fl">
       <label class="field" for="fCode">كود الدخول</label>
-      <input id="fCode" type="text" autocomplete="off" spellcheck="false" placeholder="مثال: NOOR-4821">
+      <input id="fCode" type="text" autocomplete="off" spellcheck="false" placeholder="مثال: ABC-1234">
     </div>
     <div class="two">
       <div class="fl">
@@ -202,10 +202,9 @@ footer{max-width:560px;margin:6px auto 0;padding:0 16px;color:var(--muted);font-
 
   var KEY = "nursery-tracker-v1";
 
-  /* التسعة اللي شغالين في النظام دلوقتي */
+  /* الثمانية اللي شغالين في النظام دلوقتي */
   var CLIENT_BASE = "https://ae6873513-lgtm.github.io/nursery-manager/nursery-client.html";
   var SEED_CLIENTS = [
-    {name:"حضانة نجوم",                   code:"NOOR-4821",    link:CLIENT_BASE,                              paidUntil:""},
     {name:"وندر لاند أكاديمي للغات",       code:"WONDER-6734",  link:CLIENT_BASE + "?n=wonder-land",           paidUntil:""},
     {name:"مقرأة الروضة",                 code:"RAWDA-5820",   link:CLIENT_BASE + "?n=rawda",                 paidUntil:""},
     {name:"بيبي شوجر",                    code:"SUGAR-7142",   link:CLIENT_BASE + "?n=baby-sugar",            paidUntil:""},
@@ -383,7 +382,7 @@ footer{max-width:560px;margin:6px auto 0;padding:0 16px;color:var(--muted);font-
     toast("تم حذف " + it.name);
   }
 
-  /* ---------- تحميل التسعة اللي شغالين ---------- */
+  /* ---------- تحميل الثمانية اللي شغالين ---------- */
   function isExampleRow(n){
     var nm = String(n.name || "").trim();
     var ph = String(n.phone || "").replace(/\D/g, "");
@@ -410,7 +409,7 @@ footer{max-width:560px;margin:6px auto 0;padding:0 16px;color:var(--muted);font-
 
   function seedAdd(){
     var miss = seedMissing();
-    if(!miss.length){ toast("التسعة كلهم موجودين بالفعل"); return; }
+    if(!miss.length){ toast("الثمانية كلهم موجودين بالفعل"); return; }
     var msg = "هضيف " + miss.length + " حضانة للقائمة:\n\n"
       + miss.map(function(s){ return "• " + s.name + " (" + s.code + ")"; }).join("\n")
       + "\n\nالحضانات اللي عندك مش هتتغير ولا تتمسح."
