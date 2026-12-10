@@ -133,8 +133,8 @@ footer{max-width:560px;margin:6px auto 0;padding:0 16px;color:var(--muted);font-
 
   <section class="card" id="seedCard" hidden>
     <div class="sect-title">الحضانات اللي شغالة دلوقتي</div>
-    <p>عندك <b id="seedCount">8</b> حضانة شغالة في النظام. زرار واحد بيضيفهم هنا بالاسم والكود واللينك، من غير تاريخ دفع لحد ما تقبض منهم. أول ما تدوس <b>سجّل دفع شهر</b> التاريخ بيتحسب لوحده (250 جنيه أول شهر، وبعدها 150 في الشهر).</p>
-    <button class="btn" id="seedBtn">ضيف الـ8 حضانات بضغطة</button>
+    <p>عندك <b id="seedCount">9</b> حضانة شغالة في النظام. زرار واحد بيضيفهم هنا بالاسم والكود واللينك، من غير تاريخ دفع لحد ما تقبض منهم. أول ما تدوس <b>سجّل دفع شهر</b> التاريخ بيتحسب لوحده (250 جنيه أول شهر، وبعدها 150 في الشهر).</p>
+    <button class="btn" id="seedBtn">ضيف الـ9 حضانات بضغطة</button>
   </section>
 
   <section class="card" id="formCard" hidden>
@@ -202,7 +202,7 @@ footer{max-width:560px;margin:6px auto 0;padding:0 16px;color:var(--muted);font-
 
   var KEY = "nursery-tracker-v1";
 
-  /* الثمانية اللي شغالين في النظام دلوقتي */
+  /* التسعة اللي شغالين في النظام دلوقتي */
   var CLIENT_BASE = "https://ae6873513-lgtm.github.io/nursery-manager/nursery-client.html";
   var SEED_CLIENTS = [
     {name:"وندر لاند أكاديمي للغات",       code:"WONDER-6734",  link:CLIENT_BASE + "?n=wonder-land",           paidUntil:""},
@@ -212,7 +212,8 @@ footer{max-width:560px;margin:6px auto 0;padding:0 16px;color:var(--muted);font-
     {name:"كوكب العباقرة",                code:"PLANET-6149",  link:CLIENT_BASE + "?n=planet-of-geniuses",    paidUntil:""},
     {name:"حضانة نبتة",                   code:"NABTA-2658",   link:CLIENT_BASE + "?n=nabta",                 paidUntil:""},
     {name:"الأكاديمية البريطانية للأطفال", code:"BRITISH-4826", link:CLIENT_BASE + "?n=british-academy",       paidUntil:""},
-    {name:"Kayan Montessori Academy",     code:"KAYAN-7315",   link:CLIENT_BASE + "?n=kayan-montessori",      paidUntil:""}
+    {name:"Kayan Montessori Academy",     code:"KAYAN-7315",   link:CLIENT_BASE + "?n=kayan-montessori",      paidUntil:""},
+    {name:"حضانة المستقبل النموذجية الخاصة", code:"FUTURE-5917", link:CLIENT_BASE + "?n=future-model", paidUntil:""}
   ];
   var MONTHS = ["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
 
@@ -382,7 +383,7 @@ footer{max-width:560px;margin:6px auto 0;padding:0 16px;color:var(--muted);font-
     toast("تم حذف " + it.name);
   }
 
-  /* ---------- تحميل الثمانية اللي شغالين ---------- */
+  /* ---------- تحميل التسعة اللي شغالين ---------- */
   function isExampleRow(n){
     var nm = String(n.name || "").trim();
     var ph = String(n.phone || "").replace(/\D/g, "");
@@ -409,7 +410,7 @@ footer{max-width:560px;margin:6px auto 0;padding:0 16px;color:var(--muted);font-
 
   function seedAdd(){
     var miss = seedMissing();
-    if(!miss.length){ toast("الثمانية كلهم موجودين بالفعل"); return; }
+    if(!miss.length){ toast("التسعة كلهم موجودين بالفعل"); return; }
     var msg = "هضيف " + miss.length + " حضانة للقائمة:\n\n"
       + miss.map(function(s){ return "• " + s.name + " (" + s.code + ")"; }).join("\n")
       + "\n\nالحضانات اللي عندك مش هتتغير ولا تتمسح."
