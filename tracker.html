@@ -122,7 +122,7 @@ footer{max-width:560px;margin:6px auto 0;padding:0 16px;color:var(--muted);font-
 
 <main>
   <section class="summary">
-    <div class="lab">إجمالي الدخل الشهري</div>
+    <div class="lab">إجمالي المستحق هذا الشهر</div>
     <div class="total" id="totalIncome">0 <small>جنيه</small></div>
     <div class="split">
       <span>مدفوع: <b id="paidTotal">0</b></span>
@@ -133,8 +133,8 @@ footer{max-width:560px;margin:6px auto 0;padding:0 16px;color:var(--muted);font-
 
   <section class="card" id="seedCard" hidden>
     <div class="sect-title">الحضانات اللي شغالة دلوقتي</div>
-    <p>عندك <b id="seedCount">9</b> حضانة شغالة في النظام. زرار واحد بيضيفهم هنا بالاسم والكود واللينك، من غير تاريخ دفع لحد ما تقبض منهم. أول ما تدوس <b>سجّل دفع شهر</b> التاريخ بيتحسب لوحده (250 جنيه أول شهر، وبعدها 150 في الشهر).</p>
-    <button class="btn" id="seedBtn">ضيف الـ9 حضانات بضغطة</button>
+    <p>عندك <b id="seedCount">10</b> حضانة شغالة في النظام. زرار واحد بيضيفهم هنا بالاسم والكود واللينك، من غير تاريخ دفع لحد ما تقبض منهم. أول ما تدوس <b>سجّل دفع شهر</b> التاريخ بيتحسب لوحده (250 جنيه أول شهر، وبعدها 150 في الشهر).</p>
+    <button class="btn" id="seedBtn">ضيف الحضانات الناقصة بضغطة</button>
   </section>
 
   <section class="card" id="formCard" hidden>
@@ -202,7 +202,7 @@ footer{max-width:560px;margin:6px auto 0;padding:0 16px;color:var(--muted);font-
 
   var KEY = "nursery-tracker-v1";
 
-  /* التسعة اللي شغالين في النظام دلوقتي */
+  /* الحضانات اللي شغالين في النظام دلوقتي */
   var CLIENT_BASE = "https://ae6873513-lgtm.github.io/nursery-manager/nursery-client.html";
   var SEED_CLIENTS = [
     {name:"وندر لاند أكاديمي للغات",       code:"WONDER-6734",  link:CLIENT_BASE + "?n=wonder-land",           paidUntil:""},
@@ -213,7 +213,8 @@ footer{max-width:560px;margin:6px auto 0;padding:0 16px;color:var(--muted);font-
     {name:"حضانة نبتة",                   code:"NABTA-2658",   link:CLIENT_BASE + "?n=nabta",                 paidUntil:""},
     {name:"الأكاديمية البريطانية للأطفال", code:"BRITISH-4826", link:CLIENT_BASE + "?n=british-academy",       paidUntil:""},
     {name:"Kayan Montessori Academy",     code:"KAYAN-7315",   link:CLIENT_BASE + "?n=kayan-montessori",      paidUntil:""},
-    {name:"حضانة المستقبل النموذجية الخاصة", code:"FUTURE-5917", link:CLIENT_BASE + "?n=future-model", paidUntil:""}
+    {name:"حضانة المستقبل النموذجية الخاصة", code:"FUTURE-5917", link:CLIENT_BASE + "?n=future-model", paidUntil:""},
+    {name:"Tweety Kids Academy",          code:"TWEETY-5834", link:CLIENT_BASE + "?n=tweety-kids",   paidUntil:""}
   ];
   var MONTHS = ["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
 
@@ -243,6 +244,58 @@ footer{max-width:560px;margin:6px auto 0;padding:0 16px;color:var(--muted);font-
   function daysBetween(a, b){ return Math.round((b.getTime() - a.getTime()) / 86400000); }
 
   var state = load();
+
+  /* ---------- تحديث 11 ديسمبر 2026: ستة حضانات دفعت أول شهر 250، وTweety عميل جديد ---------- */
+  var MIG_KEY = "nursery-tracker-upd-2026-12-11";
+  var PAID_UNTIL_DEC = "2026-12-31";
+  var FIRST_MONTH_PAYERS = {
+    "SUGAR-7142": 250,   /* بيبي شوجر */
+    "BRITISH-4826": 250, /* الأكاديمية البريطانية للأطفال */
+    "BARAEM-5038": 250,  /* براعم الإيمان */
+    "PLANET-6149": 250,  /* كوكب العباقرة */
+    "FUTURE-5917": 250,  /* حضانة المستقبل النموذجية الخاصة */
+    "NABTA-2658": 250    /* حضانة نبتة */
+  };
+  var NEW_CLIENT = {name:"Tweety Kids Academy", code:"TWEETY-5834", link:CLIENT_BASE + "?n=tweety-kids"};
+
+  /* المبلغ المستحق في الشهر الحالي: أول شهر بالمبلغ الأول، وبعد كده المبلغ الشهري */
+  function periodAmount(n){
+    if(!parseISO(n.paidUntil) && n.firstAmount) return n.firstAmount;
+    return n.amount;
+  }
+
+  function applyDecUpdate(){
+    var done = false;
+    try{ done = localStorage.getItem(MIG_KEY) === "1"; }catch(e){}
+    if(done) return false;
+    if(!state.list.length) return false;
+    var changed = false;
+    var hasNew = state.list.some(function(n){
+      return String(n.code || "").toUpperCase() === NEW_CLIENT.code;
+    });
+    if(!hasNew){
+      state.list.push({
+        id: "n" + Date.now().toString(36) + "tw" + Math.floor(Math.random()*1000),
+        name: NEW_CLIENT.name, phone: "", code: NEW_CLIENT.code, link: NEW_CLIENT.link,
+        start: "", amount: 150, firstAmount: 250, paidUntil: "", paid: false, paidAmount: 0
+      });
+      changed = true;
+    }
+    state.list.forEach(function(n){
+      var code = String(n.code || "").toUpperCase();
+      if(FIRST_MONTH_PAYERS[code] && !n.paid){
+        n.paid = true;
+        n.paidUntil = PAID_UNTIL_DEC;
+        n.paidAmount = FIRST_MONTH_PAYERS[code];
+        changed = true;
+      }
+    });
+    if(changed) save();
+    try{ localStorage.setItem(MIG_KEY, "1"); }catch(e){}
+    return changed;
+  }
+
+  applyDecUpdate();
   function load(){
     try{
       var raw = localStorage.getItem(KEY);
@@ -258,6 +311,7 @@ footer{max-width:560px;margin:6px auto 0;padding:0 16px;color:var(--muted);font-
             n.link = String(n.link || "");
             n.firstAmount = Number(n.firstAmount) || 0;
             n.amount = Number(n.amount) || 0;
+            n.paidAmount = Number(n.paidAmount) || 0;
             n.paid = !!n.paid;
           });
           return s;
@@ -336,6 +390,8 @@ footer{max-width:560px;margin:6px auto 0;padding:0 16px;color:var(--muted);font-
       if(it){
         it.name = name; it.phone = phone; it.code = code; it.start = start;
         it.amount = amount; it.paidUntil = paidUntil; it.paid = (status === "paid");
+        if(!it.paid) it.paidAmount = 0;
+        else if(!it.paidAmount) it.paidAmount = (!it.paidUntil && it.firstAmount) ? it.firstAmount : it.amount;
         it.link = link;
       }
       toast("تم تعديل " + name);
@@ -343,7 +399,8 @@ footer{max-width:560px;margin:6px auto 0;padding:0 16px;color:var(--muted);font-
       state.list.push({
         id: "n" + Date.now().toString(36) + Math.floor(Math.random()*1000),
         name: name, phone: phone, code: code, link: link, start: start,
-        amount: amount, paidUntil: paidUntil, paid: (status === "paid")
+        amount: amount, paidUntil: paidUntil, paid: (status === "paid"),
+        paidAmount: (status === "paid") ? amount : 0
       });
       toast("تمت إضافة " + name);
     }
@@ -366,6 +423,7 @@ footer{max-width:560px;margin:6px auto 0;padding:0 16px;color:var(--muted);font-
     if(!base) base = today;
     it.paidUntil = iso(addMonth(base));
     it.paid = true;
+    it.paidAmount = (firstPay && it.firstAmount) ? it.firstAmount : it.amount;
     save();
     render();
     toast(firstPay && it.firstAmount
@@ -410,7 +468,7 @@ footer{max-width:560px;margin:6px auto 0;padding:0 16px;color:var(--muted);font-
 
   function seedAdd(){
     var miss = seedMissing();
-    if(!miss.length){ toast("التسعة كلهم موجودين بالفعل"); return; }
+    if(!miss.length){ toast("كل الحضانات موجودة بالفعل"); return; }
     var msg = "هضيف " + miss.length + " حضانة للقائمة:\n\n"
       + miss.map(function(s){ return "• " + s.name + " (" + s.code + ")"; }).join("\n")
       + "\n\nالحضانات اللي عندك مش هتتغير ولا تتمسح."
@@ -422,10 +480,11 @@ footer{max-width:560px;margin:6px auto 0;padding:0 16px;color:var(--muted);font-
       state.list.push({
         id: "n" + Date.now().toString(36) + i + Math.floor(Math.random()*1000),
         name: s.name, phone: "", code: s.code, link: s.link || "", start: "",
-        amount: 150, firstAmount: 250, paidUntil: s.paidUntil || "", paid: false
+        amount: 150, firstAmount: 250, paidUntil: s.paidUntil || "", paid: false, paidAmount: 0
       });
     });
     save();
+    applyDecUpdate();
     render();
     toast("اتضافوا " + miss.length + " حضانة — علّم على اللي دفع");
   }
@@ -470,8 +529,13 @@ footer{max-width:560px;margin:6px auto 0;padding:0 16px;color:var(--muted);font-
     var today = new Date(); today.setHours(0,0,0,0);
 
     state.list.forEach(function(n){
-      total += n.amount;
-      if(n.paid) paidSum += n.amount; else unpaidSum += n.amount;
+      var per = periodAmount(n);
+      if(n.paid){
+        var pd = Number(n.paidAmount) || per;
+        total += pd; paidSum += pd;
+      } else {
+        total += per; unpaidSum += per;
+      }
 
       var pill = n.paid
         ? '<span class="pill paid">مدفوع</span>'
@@ -486,6 +550,7 @@ footer{max-width:560px;margin:6px auto 0;padding:0 16px;color:var(--muted);font-
         if(diff < 0) pill += ' <span class="pill late">متأخر ' + Math.abs(diff) + " يوم</span>";
         else if(!n.paid) pill += ' <span class="pill late">باقي ' + diff + " يوم</span>";
       }
+      if(n.paid && n.paidAmount) meta += " · دفع " + money(n.paidAmount) + " جنيه";
 
       html += '<div class="nrow">'
         + '<div class="nhead"><span class="nname">' + esc(n.name) + '</span><span>' + pill + '</span></div>'
