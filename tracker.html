@@ -211,7 +211,7 @@ footer{max-width:560px;margin:6px auto 0;padding:0 16px;color:var(--muted);font-
     {name:"براعم الإيمان",                code:"BARAEM-5038",  link:CLIENT_BASE + "?n=baraem-el-iman",        paidUntil:""},
     {name:"كوكب العباقرة",                code:"PLANET-6149",  link:CLIENT_BASE + "?n=planet-of-geniuses",    paidUntil:""},
     {name:"حضانة نبتة",                   code:"NABTA-2658",   link:CLIENT_BASE + "?n=nabta",                 paidUntil:""},
-    {name:"الأكاديمية البريطانية للأطفال", code:"BRITISH-4826", link:CLIENT_BASE + "?n=british-academy",       paidUntil:""},
+    {name:"الأكاديمية البريطانية للأطفال", code:"BRITISH-8643", link:CLIENT_BASE + "?n=british-academy",       paidUntil:""},
     {name:"Kayan Montessori Academy",     code:"KAYAN-7315",   link:CLIENT_BASE + "?n=kayan-montessori",      paidUntil:""},
     {name:"حضانة المستقبل النموذجية الخاصة", code:"FUTURE-5917", link:CLIENT_BASE + "?n=future-model", paidUntil:""},
     {name:"Tweety Kids Academy",          code:"TWEETY-5834", link:CLIENT_BASE + "?n=tweety-kids",   paidUntil:""}
@@ -250,7 +250,8 @@ footer{max-width:560px;margin:6px auto 0;padding:0 16px;color:var(--muted);font-
   var PAID_UNTIL_DEC = "2026-12-31";
   var FIRST_MONTH_PAYERS = {
     "SUGAR-7142": 250,   /* بيبي شوجر */
-    "BRITISH-4826": 250, /* الأكاديمية البريطانية للأطفال */
+    "BRITISH-4826": 250, /* الأكاديمية البريطانية للأطفال — الكود القديم */
+    "BRITISH-8643": 250, /* الأكاديمية البريطانية للأطفال — الكود الحالي */
     "BARAEM-5038": 250,  /* براعم الإيمان */
     "PLANET-6149": 250,  /* كوكب العباقرة */
     "FUTURE-5917": 250,  /* حضانة المستقبل النموذجية الخاصة */
@@ -295,7 +296,27 @@ footer{max-width:560px;margin:6px auto 0;padding:0 16px;color:var(--muted);font-
     return changed;
   }
 
+  /* كود الأكاديمية البريطانية اتغير: نصلّحه في الصفوف المحفوظة على الجهاز */
+  var CODE_FIX_KEY = "nursery-tracker-codes-2026-12-11";
+  var CODE_FIXES = {"BRITISH-4826": "BRITISH-8643"};
+
+  function applyCodeFix(){
+    var done = false;
+    try{ done = localStorage.getItem(CODE_FIX_KEY) === "1"; }catch(e){}
+    if(done) return false;
+    if(!state.list.length) return false;
+    var changed = false;
+    state.list.forEach(function(n){
+      var c = String(n.code || "").toUpperCase();
+      if(CODE_FIXES[c]){ n.code = CODE_FIXES[c]; changed = true; }
+    });
+    if(changed) save();
+    try{ localStorage.setItem(CODE_FIX_KEY, "1"); }catch(e){}
+    return changed;
+  }
+
   applyDecUpdate();
+  applyCodeFix();
   function load(){
     try{
       var raw = localStorage.getItem(KEY);
@@ -485,6 +506,7 @@ footer{max-width:560px;margin:6px auto 0;padding:0 16px;color:var(--muted);font-
     });
     save();
     applyDecUpdate();
+    applyCodeFix();
     render();
     toast("اتضافوا " + miss.length + " حضانة — علّم على اللي دفع");
   }
