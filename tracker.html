@@ -215,7 +215,8 @@ footer{max-width:560px;margin:6px auto 0;padding:0 16px;color:var(--muted);font-
     {name:"Kayan Montessori Academy",     code:"KAYAN-7315",   link:CLIENT_BASE + "?n=kayan-montessori",      paidUntil:""},
     {name:"حضانة المستقبل النموذجية الخاصة", code:"FUTURE-5917", link:CLIENT_BASE + "?n=future-model", paidUntil:""},
     {name:"Tweety Kids Academy",          code:"TWEETY-5834", link:CLIENT_BASE + "?n=tweety-kids",   paidUntil:""},
-    {name:"Le Petit Génie Académie",      code:"PETIT-6168",  link:CLIENT_BASE + "?n=le-petit-genie",        paidUntil:""}
+    {name:"Le Petit Génie Académie",      code:"PETIT-6168",  link:CLIENT_BASE + "?n=le-petit-genie",        paidUntil:""},
+    {name:"الخطوة الأولى",                 code:"FIRSTSTEP-7341", link:CLIENT_BASE + "?n=first-step", paidUntil:"", amount:500, firstAmount:500}
   ];
   var MONTHS = ["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
 
@@ -502,7 +503,7 @@ footer{max-width:560px;margin:6px auto 0;padding:0 16px;color:var(--muted);font-
       state.list.push({
         id: "n" + Date.now().toString(36) + i + Math.floor(Math.random()*1000),
         name: s.name, phone: "", code: s.code, link: s.link || "", start: "",
-        amount: 150, firstAmount: 250, paidUntil: s.paidUntil || "", paid: false, paidAmount: 0
+        amount: s.amount || 150, firstAmount: s.firstAmount || 250, paidUntil: s.paidUntil || "", paid: false, paidAmount: 0
       });
     });
     save();
