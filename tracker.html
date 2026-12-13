@@ -101,6 +101,13 @@ footer{max-width:560px;margin:6px auto 0;padding:0 16px;color:var(--muted);font-
 .nlink{font-size:13px;color:var(--muted);margin-top:6px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .nlink a{color:var(--primary);font-weight:700;text-decoration:none}
 .nlink .btn{padding:5px 10px;font-size:12.5px}
+.tabs{display:flex;gap:6px;background:#eef2f1;border:1px solid var(--line);border-radius:14px;padding:5px;margin-bottom:14px}
+.tab{flex:1;border:0;background:transparent;font-family:inherit;font-size:14px;font-weight:700;color:var(--muted);
+  padding:10px 8px;border-radius:10px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:7px}
+.tab.on{background:#fff;color:var(--primary-dark);box-shadow:0 1px 5px rgba(15,118,110,.16)}
+.tab .cnt{font-size:12px;font-weight:800;background:#e2e8e6;color:#475569;border-radius:999px;padding:1px 8px;min-width:23px;text-align:center}
+.tab.on.due .cnt{background:var(--red-soft);color:var(--red)}
+.tab.on.paid .cnt{background:var(--green-soft);color:var(--green)}
 #seedCard{background:linear-gradient(180deg,#e6f4f2,#fff)}
 #seedCard p{font-size:13.5px;color:var(--muted);margin:0 0 12px;line-height:1.65}
 </style>
@@ -183,6 +190,11 @@ footer{max-width:560px;margin:6px auto 0;padding:0 16px;color:var(--muted);font-
     </div>
   </section>
 
+  <div class="tabs" id="tabs" role="tablist">
+    <button type="button" class="tab on due" data-tab="unpaid" role="tab">لسه ما دفعوش <span class="cnt" id="cntUnpaid">0</span></button>
+    <button type="button" class="tab paid" data-tab="paid" role="tab">دفعوا <span class="cnt" id="cntPaid">0</span></button>
+  </div>
+
   <div class="headrow">
     <div class="sect-title">الحضانات</div>
     <button class="btn sm" id="addBtn">+ إضافة حضانة</button>
@@ -246,6 +258,50 @@ footer{max-width:560px;margin:6px auto 0;padding:0 16px;color:var(--muted);font-
   function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g, function(c){
     return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
   function daysBetween(a, b){ return Math.round((b.getTime() - a.getTime()) / 86400000); }
+
+  /* ---------- حالة الدفع مرتبطة بالشهر: كل حضانة في تبويب واحد بس ---------- */
+  function monthKey(d){ return d.getFullYear() + "-" + two(d.getMonth()+1); }
+  function currentMonthKey(){ return monthKey(new Date()); }
+  function isArray(v){ return Object.prototype.toString.call(v) === "[object Array]"; }
+
+  /* ترحيل الشكل القديم (paid / paidUntil) لشكل فيه شهر الدفع والسجل — من غير ما نمسح حاجة */
+  function coveredThisMonth(paidUntil){
+    if(!paidUntil) return true;                 /* مدفوع من غير تاريخ = الشهر الحالي */
+    var d = parseISO(paidUntil);
+    if(!d) return true;
+    return monthKey(d) >= currentMonthKey();
+  }
+  function ensureMonthFields(){
+    var changed = false, mk = currentMonthKey();
+    state.list.forEach(function(n){
+      if(typeof n.paidMonth !== "string"){
+        n.paidMonth = (n.paid && coveredThisMonth(n.paidUntil)) ? mk : "";
+        changed = true;
+      }
+      if(!isArray(n.payments)){
+        n.payments = [];
+        if(n.paidMonth){
+          n.payments.push({month: n.paidMonth, amount: Number(n.paidAmount) || periodAmount(n), at: n.paidUntil || ""});
+        }
+        changed = true;
+      }
+      var nowPaid = (n.paidMonth === mk);
+      if(n.paid !== nowPaid){ n.paid = nowPaid; changed = true; }
+    });
+    if(changed) save();
+    return changed;
+  }
+  function markPaidThisMonth(n){
+    var mk = currentMonthKey();
+    var amt = Number(n.paidAmount) || periodAmount(n);
+    n.paidMonth = mk;
+    n.paid = true;
+    if(!isArray(n.payments)) n.payments = [];
+    var rec = null;
+    n.payments.forEach(function(p){ if(p && p.month === mk) rec = p; });
+    if(rec){ rec.amount = amt; rec.at = iso(new Date()); }
+    else n.payments.push({month: mk, amount: amt, at: iso(new Date())});
+  }
 
   var state = load();
 
@@ -321,6 +377,7 @@ footer{max-width:560px;margin:6px auto 0;padding:0 16px;color:var(--muted);font-
 
   applyDecUpdate();
   applyCodeFix();
+  ensureMonthFields();
   function load(){
     try{
       var raw = localStorage.getItem(KEY);
@@ -418,15 +475,23 @@ footer{max-width:560px;margin:6px auto 0;padding:0 16px;color:var(--muted);font-
         if(!it.paid) it.paidAmount = 0;
         else if(!it.paidAmount) it.paidAmount = (!it.paidUntil && it.firstAmount) ? it.firstAmount : it.amount;
         it.link = link;
+        if(it.paid) markPaidThisMonth(it);
+        else it.paidMonth = "";   /* بترجع لتبويب «لسه ما دفعوش» — سجل الشهور القديمة بيفضل زي ما هو */
       }
       toast("تم تعديل " + name);
     } else {
-      state.list.push({
+      var row = {
         id: "n" + Date.now().toString(36) + Math.floor(Math.random()*1000),
         name: name, phone: phone, code: code, link: link, start: start,
         amount: amount, paidUntil: paidUntil, paid: (status === "paid"),
-        paidAmount: (status === "paid") ? amount : 0
-      });
+        paidAmount: (status === "paid") ? amount : 0,
+        paidMonth: (status === "paid") ? currentMonthKey() : "",
+        payments: []
+      };
+      if(status === "paid"){
+        row.payments.push({month: row.paidMonth, amount: amount, at: iso(new Date())});
+      }
+      state.list.push(row);
       toast("تمت إضافة " + name);
     }
     save();
@@ -449,11 +514,13 @@ footer{max-width:560px;margin:6px auto 0;padding:0 16px;color:var(--muted);font-
     it.paidUntil = iso(addMonth(base));
     it.paid = true;
     it.paidAmount = (firstPay && it.firstAmount) ? it.firstAmount : it.amount;
+    markPaidThisMonth(it);
     save();
     render();
+    var moved = (activeTab === "paid") ? "" : " — اتنقلت لتبويب «دفعوا»";
     toast(firstPay && it.firstAmount
-      ? it.name + ": أول شهر " + money(it.firstAmount) + " — مدفوع لحد " + fmtDate(it.paidUntil)
-      : it.name + ": مدفوع لحد " + fmtDate(it.paidUntil));
+      ? it.name + ": أول شهر " + money(it.firstAmount) + " — مدفوع لحد " + fmtDate(it.paidUntil) + moved
+      : it.name + ": مدفوع لحد " + fmtDate(it.paidUntil) + moved);
   }
 
   function remove(id){
@@ -550,52 +617,69 @@ footer{max-width:560px;margin:6px auto 0;padding:0 16px;color:var(--muted);font-
     else if(act === "copy"){ var it0 = byId(id); copyTxt(it0 ? it0.link : "", "اللينك اتنسخ ✅"); }
   });
 
+  var activeTab = "unpaid";   /* التبويب الافتراضي: لسه ما دفعوش */
+
+  function rowHtml(n, today){
+    var isPaid = (n.paidMonth === currentMonthKey());
+    var pill = isPaid
+      ? '<span class="pill paid">مدفوع</span>'
+      : '<span class="pill due">مش مدفوع</span>';
+
+    var until = parseISO(n.paidUntil);
+    var meta = money(n.amount) + " جنيه في الشهر";
+    if(!n.paidUntil && n.firstAmount) meta += " · أول شهر " + money(n.firstAmount);
+    if(until){
+      meta += " · مدفوع لحد " + fmtDate(n.paidUntil);
+      var diff = daysBetween(today, until);
+      if(diff < 0) pill += ' <span class="pill late">متأخر ' + Math.abs(diff) + " يوم</span>";
+      else if(!isPaid) pill += ' <span class="pill late">باقي ' + diff + " يوم</span>";
+    }
+    if(isPaid && n.paidAmount) meta += " · دفع " + money(n.paidAmount) + " جنيه";
+
+    var payLabel = isPaid ? "دفع شهر كمان" : "سجّل دفع شهر";
+    return '<div class="nrow">'
+      + '<div class="nhead"><span class="nname">' + esc(n.name) + '</span><span>' + pill + '</span></div>'
+      + '<div class="nmeta">' + meta + '</div>'
+      + (n.code ? '<div class="ncode">كود الدخول: <b>' + esc(n.code) + '</b></div>' : '')
+      + (n.link ? '<div class="nlink"><span>نسخة الحضانة</span>'
+          + '<a href="' + esc(n.link) + '" target="_blank" rel="noopener">افتح</a>'
+          + '<button class="btn sm ghost" data-act="copy" data-id="' + n.id + '">نسخ اللينك</button></div>' : '')
+      + (n.phone ? '<div class="ncode">رقم التواصل: <b dir="ltr">' + esc(n.phone) + '</b></div>' : '')
+      + '<div class="nacts">'
+      + '<button class="btn sm" data-act="pay" data-id="' + n.id + '">' + payLabel + '</button>'
+      + '<button class="btn sm ghost" data-act="edit" data-id="' + n.id + '">تعديل</button>'
+      + '<button class="btn sm del" data-act="del" data-id="' + n.id + '">حذف</button>'
+      + '</div></div>';
+  }
+
   function render(){
-    var html = "", total = 0, paidSum = 0, unpaidSum = 0;
+    ensureMonthFields();   /* أول الشهر: اللي دفع الشهر اللي فات بيرجع لتبويب «لسه ما دفعوش» من غير ما يتلغي أي سجل */
     var today = new Date(); today.setHours(0,0,0,0);
+    var mk = currentMonthKey();
+    var total = 0, paidSum = 0, unpaidSum = 0;
+    var paidRows = [], unpaidRows = [];
 
     state.list.forEach(function(n){
       var per = periodAmount(n);
-      if(n.paid){
+      if(n.paidMonth === mk){
         var pd = Number(n.paidAmount) || per;
-        total += pd; paidSum += pd;
+        total += pd; paidSum += pd; paidRows.push(n);
       } else {
-        total += per; unpaidSum += per;
+        total += per; unpaidSum += per; unpaidRows.push(n);
       }
-
-      var pill = n.paid
-        ? '<span class="pill paid">مدفوع</span>'
-        : '<span class="pill due">مش مدفوع</span>';
-
-      var until = parseISO(n.paidUntil);
-      var meta = money(n.amount) + " جنيه في الشهر";
-      if(!n.paidUntil && n.firstAmount) meta += " · أول شهر " + money(n.firstAmount);
-      if(until){
-        meta += " · مدفوع لحد " + fmtDate(n.paidUntil);
-        var diff = daysBetween(today, until);
-        if(diff < 0) pill += ' <span class="pill late">متأخر ' + Math.abs(diff) + " يوم</span>";
-        else if(!n.paid) pill += ' <span class="pill late">باقي ' + diff + " يوم</span>";
-      }
-      if(n.paid && n.paidAmount) meta += " · دفع " + money(n.paidAmount) + " جنيه";
-
-      html += '<div class="nrow">'
-        + '<div class="nhead"><span class="nname">' + esc(n.name) + '</span><span>' + pill + '</span></div>'
-        + '<div class="nmeta">' + meta + '</div>'
-        + (n.code ? '<div class="ncode">كود الدخول: <b>' + esc(n.code) + '</b></div>' : '')
-        + (n.link ? '<div class="nlink"><span>نسخة الحضانة</span>'
-            + '<a href="' + esc(n.link) + '" target="_blank" rel="noopener">افتح</a>'
-            + '<button class="btn sm ghost" data-act="copy" data-id="' + n.id + '">نسخ اللينك</button></div>' : '')
-        + (n.phone ? '<div class="ncode">رقم التواصل: <b dir="ltr">' + esc(n.phone) + '</b></div>' : '')
-        + '<div class="nacts">'
-        + '<button class="btn sm" data-act="pay" data-id="' + n.id + '">سجّل دفع شهر</button>'
-        + '<button class="btn sm ghost" data-act="edit" data-id="' + n.id + '">تعديل</button>'
-        + '<button class="btn sm del" data-act="del" data-id="' + n.id + '">حذف</button>'
-        + '</div></div>';
     });
+
+    var rows = (activeTab === "paid") ? paidRows : unpaidRows;
+    var html = "";
+    rows.forEach(function(n){ html += rowHtml(n, today); });
 
     if(!state.list.length){
       html = '<div class="empty"><b>لسه مفيش حضانات.</b><br>اضغط <b>+ إضافة حضانة</b> واكتب اسمها والمبلغ الشهري وكود الدخول، والإجمالي هيتحسب لوحده.'
         + '<div style="margin-top:14px"><button class="btn" id="emptyAdd">+ إضافة أول حضانة</button></div></div>';
+    } else if(!rows.length){
+      html = (activeTab === "paid")
+        ? '<div class="empty"><b>لسه محدش دفع الشهر ده.</b><br>أول ما تسجّل دفع حضانة هتنقل هنا لوحدها.</div>'
+        : '<div class="empty"><b>تمام — كل الحضانات دفعوا الشهر ده.</b><br>أول الشهر الجاي هيرجعوا كلهم هنا تاني عشان تراجعهم.</div>';
     }
 
     listEl.innerHTML = html;
@@ -606,12 +690,27 @@ footer{max-width:560px;margin:6px auto 0;padding:0 16px;color:var(--muted);font-
     document.getElementById("paidTotal").textContent = money(paidSum);
     document.getElementById("unpaidTotal").textContent = money(unpaidSum);
     document.getElementById("countChip").textContent = state.list.length + " حضانة";
+    document.getElementById("cntUnpaid").textContent = unpaidRows.length;
+    document.getElementById("cntPaid").textContent = paidRows.length;
+    document.querySelectorAll("#tabs .tab").forEach(function(b){
+      b.classList.toggle("on", b.getAttribute("data-tab") === activeTab);
+    });
+    var mName = MONTHS[new Date().getMonth()];
     document.getElementById("countLine").textContent = state.list.length
-      ? (state.list.length + " حضانة مسجلة")
+      ? (state.list.length + " حضانة مسجلة · " + paidRows.length + " دفعوا " + mName + " · " + unpaidRows.length + " لسه")
       : "لسه مفيش حضانات مسجلة";
 
     updateSeedCard();
   }
+
+  document.getElementById("tabs").addEventListener("click", function(ev){
+    var b = ev.target.closest(".tab");
+    if(!b) return;
+    var t = b.getAttribute("data-tab");
+    if(t === activeTab) return;
+    activeTab = t;
+    render();
+  });
 
   document.getElementById("seedBtn").addEventListener("click", seedAdd);
 
