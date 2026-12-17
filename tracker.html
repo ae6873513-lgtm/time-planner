@@ -88,6 +88,10 @@ input:focus{outline:none;border-color:var(--primary);background:#fff;box-shadow:
 .nmeta{font-size:13px;color:var(--muted);margin-top:6px}
 .nmeta b{color:var(--ink);font-weight:700}
 .ncode{font-size:13px;color:var(--muted);margin-top:4px}
+.nusage{font-size:13px;margin-top:6px}
+.nusage b{font-weight:800}
+.nusage.on{color:var(--green)}
+.nusage.off{color:var(--muted)}
 .ncode b{direction:ltr;unicode-bidi:embed;display:inline-block;color:var(--ink);letter-spacing:.5px}
 .nacts{display:flex;gap:8px;flex-wrap:wrap;margin-top:11px}
 .nacts .btn{flex:1 1 auto}
@@ -812,6 +816,49 @@ footer{max-width:560px;margin:6px auto 0;padding:0 16px;color:var(--muted);font-
 
   var activeTab = "unpaid";   /* التبويب الافتراضي: لسه ما دفعوش */
 
+  /* ===== عدّاد استخدام الحضانات (مؤقت — بيتشال بمسح البلوك ده) ===== */
+  var USAGE_URL = "https://nursery-usage.ae6873513.workers.dev/r/h1XSwvkqFoeAUslr3lokeurn";
+  var USAGE_CODES = {"WONDER-6734":"wonder-land","RAWDA-5820":"rawda","KAYAN-7315":"kayan-montessori","PETIT-6168":"le-petit-genie","FIRSTSTEP-7341":"first-step"};
+  var USAGE_NAMES = [["وندر","wonder-land"],["الروضة","rawda"],["kayan","kayan-montessori"],["petit","le-petit-genie"],["الخطوة","first-step"]];
+  var usageData = null;
+  function usageSlug(n){
+    var c = String((n && n.code) || "").toUpperCase().trim();
+    if(USAGE_CODES[c]) return USAGE_CODES[c];
+    var nm = String((n && n.name) || "").toLowerCase();
+    for(var i=0;i<USAGE_NAMES.length;i++){ if(nm.indexOf(USAGE_NAMES[i][0]) >= 0) return USAGE_NAMES[i][1]; }
+    return "";
+  }
+  function usageWhen(iso){
+    var d = new Date(iso);
+    if(isNaN(d.getTime())) return "";
+    var now = new Date();
+    var hh = two(d.getHours()) + ":" + two(d.getMinutes());
+    if(d.getFullYear()===now.getFullYear() && d.getMonth()===now.getMonth() && d.getDate()===now.getDate()) return "النهاردة " + hh;
+    var y = new Date(now.getTime() - 86400000);
+    if(d.getFullYear()===y.getFullYear() && d.getMonth()===y.getMonth() && d.getDate()===y.getDate()) return "امبارح " + hh;
+    return fmtDate(iso) + " " + hh;
+  }
+  function usageLine(n){
+    var slug = usageSlug(n);
+    if(!slug) return "";
+    if(!usageData) return '<div class="nusage off">الاستخدام: بنتحقق…</div>';
+    var u = usageData[slug];
+    if(!u || !u.t) return '<div class="nusage off">الاستخدام: <b>مش شغال</b> · مفيش فتح مسجل</div>';
+    var days = (Date.now() - new Date(u.t).getTime()) / 86400000;
+    var live = days <= 3;
+    return '<div class="nusage ' + (live ? "on" : "off") + '">الاستخدام: <b>' + (live ? "شغال" : "مش شغال") + '</b>'
+      + ' · آخر فتح ' + usageWhen(u.t)
+      + (u.c ? ' · أطفال ' + money(u.c) : '')
+      + (u.o ? ' · فتح ' + money(u.o) + ' مرة' : '')
+      + '</div>';
+  }
+  function loadUsage(){
+    try{
+      fetch(USAGE_URL, {cache:"no-store"}).then(function(r){ return r.json(); }).then(function(j){
+        usageData = j || {}; render();
+      }).catch(function(){ usageData = {}; render(); });
+    }catch(e){ usageData = {}; }
+  }
   function rowHtml(n, today){
     var isPaid = (n.paidMonth === currentMonthKey());
     var pill = isPaid
@@ -832,7 +879,7 @@ footer{max-width:560px;margin:6px auto 0;padding:0 16px;color:var(--muted);font-
     var payLabel = isPaid ? "دفع شهر كمان" : "سجّل دفع شهر";
     return '<div class="nrow">'
       + '<div class="nhead"><span class="nname">' + esc(n.name) + '</span><span>' + pill + '</span></div>'
-      + '<div class="nmeta">' + meta + '</div>'
+      + '<div class="nmeta">' + meta + '</div>' + usageLine(n)
       + (n.code ? '<div class="ncode">كود الدخول: <b>' + esc(n.code) + '</b></div>' : '')
       + (n.link ? '<div class="nlink"><span>نسخة الحضانة</span>'
           + '<a href="' + esc(n.link) + '" target="_blank" rel="noopener">افتح</a>'
@@ -862,7 +909,7 @@ footer{max-width:560px;margin:6px auto 0;padding:0 16px;color:var(--muted);font-
     }
     return '<div class="nrow">'
       + '<div class="nhead"><span class="nname">' + esc(n.name) + '</span><span>' + pill + '</span></div>'
-      + '<div class="nmeta">' + meta + '</div>'
+      + '<div class="nmeta">' + meta + '</div>' + usageLine(n)
       + (n.code ? '<div class="ncode">كود الدخول: <b>' + esc(n.code) + '</b></div>' : '')
       + (n.link ? '<div class="nlink"><span>صفحة الحضانة</span>'
           + '<a href="' + esc(n.link) + '" target="_blank" rel="noopener">افتح</a>'
@@ -1035,6 +1082,7 @@ footer{max-width:560px;margin:6px auto 0;padding:0 16px;color:var(--muted);font-
     var ls = document.getElementById("lockScreen");
     if(ls && ls.parentNode) ls.parentNode.removeChild(ls);
     render();
+    loadUsage();
   }
 
   var lockInput = document.getElementById("lockInput");
