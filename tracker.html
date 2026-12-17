@@ -838,6 +838,12 @@ footer{max-width:560px;margin:6px auto 0;padding:0 16px;color:var(--muted);font-
     if(d.getFullYear()===y.getFullYear() && d.getMonth()===y.getMonth() && d.getDate()===y.getDate()) return "امبارح " + hh;
     return fmtDate(iso) + " " + hh;
   }
+  function usageTimes(o){
+    if(o === 1) return "مرة واحدة";
+    if(o === 2) return "مرتين";
+    if(o >= 3 && o <= 10) return money(o) + " مرات";
+    return money(o) + " مرة";
+  }
   function usageLine(n){
     var slug = usageSlug(n);
     if(!slug) return "";
@@ -849,7 +855,7 @@ footer{max-width:560px;margin:6px auto 0;padding:0 16px;color:var(--muted);font-
     return '<div class="nusage ' + (live ? "on" : "off") + '">الاستخدام: <b>' + (live ? "شغال" : "مش شغال") + '</b>'
       + ' · آخر فتح ' + usageWhen(u.t)
       + (u.c ? ' · أطفال ' + money(u.c) : '')
-      + (u.o ? ' · فتح ' + money(u.o) + ' مرة' : '')
+      + (u.o ? ' · اتفتحت ' + usageTimes(u.o) : '')
       + '</div>';
   }
   function loadUsage(){
