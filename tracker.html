@@ -818,10 +818,13 @@ footer{max-width:560px;margin:6px auto 0;padding:0 16px;color:var(--muted);font-
 
   /* ===== عدّاد استخدام الحضانات (مؤقت — بيتشال بمسح البلوك ده) ===== */
   var USAGE_URL = "https://nursery-usage.ae6873513.workers.dev/r/h1XSwvkqFoeAUslr3lokeurn";
-  var USAGE_CODES = {"WONDER-6734":"wonder-land","RAWDA-5820":"rawda","KAYAN-7315":"kayan-montessori","PETIT-6168":"le-petit-genie","FIRSTSTEP-7341":"first-step","AWAEL-6193":"awael-international"};
-  var USAGE_NAMES = [["وندر","wonder-land"],["الروضة","rawda"],["kayan","kayan-montessori"],["petit","le-petit-genie"],["الخطوة","first-step"],["أوائل","awael-international"],["awael","awael-international"]];
+  var USAGE_CODES = {"WONDER-6734":"wonder-land","RAWDA-5820":"rawda","SUGAR-7142":"baby-sugar","BARAEM-5038":"baraem-el-iman","PLANET-6149":"planet-of-geniuses","NABTA-2658":"nabta","BRITISH-8643":"british-academy","KAYAN-7315":"kayan-montessori","FUTURE-5917":"future-model","TWEETY-5834":"tweety-kids","PETIT-6168":"le-petit-genie","AWAEL-6193":"awael-international","KIDSCLUB-7429":"kids-club","FIRSTSTEP-7341":"first-step","KIDZINA-4827":"kidzina","NONO-4761":"al-malak-al-nono"};
+  var USAGE_NAMES = [["وندر","wonder-land"],["الروضة","rawda"],["كيان","kayan-montessori"],["kayan","kayan-montessori"],["petit","le-petit-genie"],["الخطوة","first-step"],["أوائل","awael-international"],["awael","awael-international"],["شوجر","baby-sugar"],["sugar","baby-sugar"],["براعم","baraem-el-iman"],["baraem","baraem-el-iman"],["كوكب","planet-of-geniuses"],["planet","planet-of-geniuses"],["نبتة","nabta"],["nabta","nabta"],["بريطانية","british-academy"],["british","british-academy"],["المستقبل","future-model"],["future","future-model"],["تويتي","tweety-kids"],["tweety","tweety-kids"],["كيدزينا","kidzina"],["kidzina","kidzina"],["الملاك","al-malak-al-nono"],["نونو","al-malak-al-nono"],["kids club","kids-club"],["kidsclub","kids-club"]];
   var usageData = null;
   function usageSlug(n){
+    var link = String((n && n.link) || "");
+    var m = link.match(/[?&]n=([a-z0-9\-]+)/i) || link.match(/\/n\/([a-z0-9\-]+)/i);
+    if(m) return String(m[1]).toLowerCase();
     var c = String((n && n.code) || "").toUpperCase().trim();
     if(USAGE_CODES[c]) return USAGE_CODES[c];
     var nm = String((n && n.name) || "").toLowerCase();
